@@ -5,6 +5,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.18.0] — 2026-12-02
+### Added
+- **Intervallo di campionamento configurabile dall'admin** (Amministrazione → «Campionamento grafico Oggi»): 5, 10, 15 o 30 minuti, **default 5**. Regola sia la frequenza di aggiornamento dei prezzi azionari nelle ore di borsa sia i punti del grafico intraday «Oggi». Il beat gira ogni 5 minuti e il task (`gated`) parte solo ai multipli dell'intervallo; l'impostazione è nella tabella `app_settings` (`intraday_interval_minutes`) con copia in Redis
+- `GET/PATCH /admin/settings` espongono `intraday_interval_minutes`; `GET /portfolio/intraday` restituisce `interval_minutes`
+### Changed
+- Cambiando l'intervallo durante la giornata i campioni già registrati non si perdono (la serie usa l'ultimo slot ≤ all'ultimo campione)
+
+---
+
 ## [1.17.3] — 2026-12-02
 ### Changed
 - Grafico della Dashboard: le percentuali sull'asse delle ordinate hanno ora due cifre decimali (es. `+1.25 %`) invece del solo intero

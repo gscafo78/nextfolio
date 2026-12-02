@@ -488,8 +488,9 @@ async def get_intraday(
             if data.get("prev_close") is not None:
                 prev[aid] = data["prev_close"] * fx
     samples = await intr.get_samples(ids, day)
-    series = intr.build_series({a: p.quantity for a, p in positions.items()}, samples, current, prev)
-    return IntradayOut(date=day, **series)
+    interval = await intr.get_interval_db(db)
+    series = intr.build_series({a: p.quantity for a, p in positions.items()}, samples, current, prev, interval=interval)
+    return IntradayOut(date=day, interval_minutes=interval, **series)
 
 
 @router.get("/performance", response_model=PerformanceOut)

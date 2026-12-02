@@ -44,10 +44,19 @@ def _run(coro):
 
 
 @celery_app.task(name="app.tasks.prices.update_stock_prices", bind=True, max_retries=3)
-def update_stock_prices(self):
-    """Aggiorna i prezzi correnti di azioni/ETF (Yahoo Finance)."""
+def update_stock_prices(self, gated: bool = False):
+    """Aggiorna i prezzi correnti di azioni/ETF (Yahoo Finance).
+
+    ``gated=True`` (beat nelle ore di borsa): esegue solo ai multipli dell'intervallo di
+    campionamento configurato dall'admin (stessa cadenza dei campioni intraday)."""
     async def _inner():
         async with celery_db_session() as db:
+            if gated:
+                from datetime import datetime
+                from app.services.market_data.intraday import TZ, get_interval_db
+                interval = await get_interval_db(db)
+                if datetime.now(TZ).minute % interval != 0:
+                    return 0
             count = await refresh_all_stock_prices(db)
             logger.info(f"update_stock_prices: aggiornati {count} asset")
             return count

@@ -48,17 +48,37 @@ def test_missing_prev_close_uses_current_for_base():
     assert pts["base_value_eur"] == 11 and pts["points"][0]["change_pct"] == 0.0
 
 
+@pytest.mark.parametrize("interval,count,now,exp", [
+    (5, 103, at(9, 12), "09:10"), (5, 103, at(17, 55), "17:30"),
+    (10, 52, at(9, 29), "09:20"), (30, 18, at(9, 59), "09:30"), (30, 18, at(17, 31), "17:30"),
+])
+def test_configurable_interval(interval, count, now, exp):
+    assert len(session_slots(interval)) == count
+    assert slot_for(now, interval) == exp
+
+
+def test_normalize_interval_and_series_with_5_min_slots():
+    assert [intr.normalize_interval(v) for v in (5, "10", 7, None, "x", 60)] == [5, 10, 5, 5, 5, 5]
+    pts = build_series({1: 1}, {1: {"09:00": 10, "09:05": 11, "09:10": 12}}, {1: 12}, {1: 10}, interval=5)
+    assert [p["time"] for p in pts["points"]] == ["09:00", "09:05", "09:10"]
+    # intervallo cambiato a metà giornata: campione a slot non più in griglia → non si perde
+    pts = build_series({1: 1}, {1: {"09:00": 10, "09:05": 11}}, {1: 11}, {1: 10}, interval=15)
+    assert [p["time"] for p in pts["points"]] == ["09:00"] and pts["points"][0]["value_eur"] == 10
+
+
 async def test_redis_roundtrip_ttl_and_overwrite():
     import redis.asyncio as aioredis
     from app.core.config import settings
     aid = 987654
     try:
+        await intr.set_interval_cache(15)
         assert await intr.record_sample(aid, 12.5, at(9, 7)) is True
         assert await intr.record_sample(aid, 13.0, at(9, 12)) is True       # stesso slot: vince l'ultimo
         assert await intr.record_sample(aid, 14.0, at(8, 30)) is False      # fuori sessione
         got = await intr.get_samples([aid], dt.date(2026, 12, 2))
         assert got[aid] == {"09:00": 13.0}
         r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
+        await r.delete("settings:intraday_interval")
         ttl = await r.ttl(f"intraday:2026-12-02:{aid}")
         await r.delete(f"intraday:2026-12-02:{aid}")
         await r.aclose()
@@ -100,8 +120,9 @@ async def test_endpoint_builds_curve_and_writes_nothing_to_db():
         h = {"Authorization": f"Bearer {create_access_token(str(uid))}"}
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             d = (await c.get("/api/v1/portfolio/intraday", headers=h)).json()
-        assert [p["time"] for p in d["points"]] == ["09:00", "09:15"]
-        assert [p["value_eur"] for p in d["points"]] == [1010.0, 1025.0]
+        assert d["interval_minutes"] == 5                     # default
+        assert [p["time"] for p in d["points"]] == ["09:00", "09:05", "09:10", "09:15"]
+        assert [p["value_eur"] for p in d["points"]] == [1010.0, 1010.0, 1010.0, 1025.0]   # forward-fill
         async with AsyncSessionLocal() as db:
             assert (await db.execute(select(func.count()).select_from(PriceHistory))).scalar_one() == before
     except OSError as e:

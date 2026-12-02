@@ -762,7 +762,10 @@
     "noUsers": "No users found.",
     "deleteUserConfirm": "Delete user {{email}}?",
     "publicRegistration": "Public registration",
-    "publicRegistrationDesc": "Allow anyone to create an account via the registration page."
+    "publicRegistrationDesc": "Allow anyone to create an account via the registration page.",
+    "intradayInterval": "\"Today\" chart sampling",
+    "intradayIntervalDesc": "How often (in minutes) prices are refreshed and a point of the Dashboard intraday chart is recorded (09:00–17:30). Samples are kept in Redis only.",
+    "minutes": "minutes"
   },
   "holdingDetail": {
     "overview": "Overview",

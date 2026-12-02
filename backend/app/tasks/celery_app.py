@@ -31,10 +31,12 @@ celery_app.conf.update(
 )
 
 celery_app.conf.beat_schedule = {
-    # Azioni/ETF: ogni 15 min lunedì-venerdì 9:00-17:45 (orario Borsa Italiana)
+    # Azioni/ETF: lunedì-venerdì 9:00-17:55 (orario Borsa Italiana). Il beat scatta ogni 5 minuti e il
+    # task (gated) esegue solo se il minuto è multiplo dell'intervallo impostato dall'admin (5/10/15/30).
     "update-stock-prices-realtime": {
         "task": "app.tasks.prices.update_stock_prices",
-        "schedule": crontab(minute="*/15", hour="9-17", day_of_week="mon-fri"),
+        "schedule": crontab(minute="*/5", hour="9-17", day_of_week="mon-fri"),
+        "kwargs": {"gated": True},
     },
     # Pre-apertura: warm-up cache alle 8:45 (TTL 4h se mercato ancora chiuso)
     "update-stock-prices-premarket": {
