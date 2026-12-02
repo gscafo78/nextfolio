@@ -35,6 +35,15 @@ export interface PortfolioSummaryOut {
   net_worth_eur: number;
 }
 
+export interface IntradayOut {
+  date: string;
+  base_value_eur: number;
+  points: { time: string; value_eur: number; change_eur: number; change_pct: number }[];
+  open_time: string;
+  close_time: string;
+  interval_minutes: number;
+}
+
 export interface PerformancePoint {
   date: string;
   value_eur: number;
@@ -218,6 +227,13 @@ export const portfolioService = {
 
   async getPositions(): Promise<PositionOut[]> {
     const { data } = await api.get<PositionOut[]>("/portfolio/positions");
+    return data;
+  },
+
+  async getIntraday(accountId?: number): Promise<IntradayOut> {
+    const { data } = await api.get<IntradayOut>("/portfolio/intraday", {
+      params: accountId != null ? { account_id: accountId } : {},
+    });
     return data;
   },
 

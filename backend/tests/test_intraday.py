@@ -1,0 +1,114 @@
+"""Grafico intraday: slot, campionamento e ricostruzione serie (puri) + Redis (saltato senza Redis)."""
+import datetime as dt
+
+import pytest
+
+from app.services.market_data import intraday as intr
+from app.services.market_data.intraday import TZ, build_series, session_slots, slot_for
+
+
+def at(h, m, day=2):  # 2 dicembre 2026 = mercoledì
+    return dt.datetime(2026, 12, day, h, m, tzinfo=TZ)
+
+
+def test_slots_cover_session():
+    s = session_slots()
+    assert s[0] == "09:00" and s[-1] == "17:30" and len(s) == 35
+
+
+@pytest.mark.parametrize("now,exp", [
+    (at(9, 0), "09:00"), (at(9, 14), "09:00"), (at(9, 15), "09:15"), (at(17, 30), "17:30"),
+    (at(17, 45), "17:30"), (at(8, 45), None), (at(18, 0), None), (at(12, 0, day=5), None),  # sabato
+])
+def test_slot_for(now, exp):
+    assert slot_for(now) == exp
+
+
+def test_series_forward_fill_and_base():
+    q = {1: 10, 2: 5}
+    samples = {1: {"09:00": 101, "09:30": 103}, 2: {"09:15": 21}}
+    pts = build_series(q, samples, {1: 103, 2: 21}, {1: 100, 2: 20})
+    assert pts["base_value_eur"] == 10 * 100 + 5 * 20
+    by = {p["time"]: p["value_eur"] for p in pts["points"]}
+    assert list(by) == ["09:00", "09:15", "09:30"]
+    assert by["09:00"] == 10 * 101 + 5 * 20          # titolo 2 senza campione → prev_close
+    assert by["09:15"] == 10 * 101 + 5 * 21          # titolo 1 forward-fill
+    assert by["09:30"] == 10 * 103 + 5 * 21
+    assert pts["points"][-1]["change_eur"] == 10 * 103 + 5 * 21 - 1100
+
+
+def test_never_sampled_asset_is_constant_and_no_samples_gives_no_points():
+    assert build_series({1: 2}, {}, {1: 50}, {1: 49})["points"] == []
+    pts = build_series({1: 2, 3: 1}, {1: {"09:00": 51}}, {1: 51, 3: 80}, {1: 49, 3: 79})
+    assert pts["points"][0]["value_eur"] == 2 * 51 + 80          # bond mai campionato: prezzo corrente
+
+
+def test_missing_prev_close_uses_current_for_base():
+    pts = build_series({1: 1}, {1: {"09:00": 11}}, {1: 11}, {})
+    assert pts["base_value_eur"] == 11 and pts["points"][0]["change_pct"] == 0.0
+
+
+async def test_redis_roundtrip_ttl_and_overwrite():
+    import redis.asyncio as aioredis
+    from app.core.config import settings
+    aid = 987654
+    try:
+        assert await intr.record_sample(aid, 12.5, at(9, 7)) is True
+        assert await intr.record_sample(aid, 13.0, at(9, 12)) is True       # stesso slot: vince l'ultimo
+        assert await intr.record_sample(aid, 14.0, at(8, 30)) is False      # fuori sessione
+        got = await intr.get_samples([aid], dt.date(2026, 12, 2))
+        assert got[aid] == {"09:00": 13.0}
+        r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
+        ttl = await r.ttl(f"intraday:2026-12-02:{aid}")
+        await r.delete(f"intraday:2026-12-02:{aid}")
+        await r.aclose()
+        assert 0 < ttl <= intr.SAMPLE_TTL
+    except OSError as e:
+        pytest.skip(f"Redis non disponibile: {e}")
+
+
+async def test_endpoint_builds_curve_and_writes_nothing_to_db():
+    import uuid
+    from httpx import ASGITransport, AsyncClient
+    from sqlalchemy import delete, func, select
+    import redis.asyncio as aioredis
+    from app.core.config import settings
+    from app.core.database import AsyncSessionLocal
+    from app.core.security import create_access_token, hash_password
+    from app.main import app
+    from app.models.account import Account
+    from app.models.asset import Asset, PriceHistory
+    from app.models.transaction import Transaction
+    from app.models.user import User
+
+    sfx = uuid.uuid4().hex[:8]
+    day = intr.today_rome()
+    async with AsyncSessionLocal() as db:
+        u = User(email=f"intr_{sfx}@test.nextfolio", password_hash=hash_password("x" * 12), name="I")
+        db.add(u); await db.flush()
+        acc = Account(user_id=u.id, name="B", currency="EUR")
+        a = Asset(symbol=f"I{sfx}".upper(), name="Intra", type="STOCK", exchange="MIL", currency="EUR")
+        db.add_all([acc, a]); await db.flush()
+        db.add(Transaction(account_id=acc.id, asset_id=a.id, type="BUY", date=day - dt.timedelta(days=30),
+                           quantity=10, price=100, price_currency="EUR", exchange_rate=1, fee=0))
+        await db.commit()
+        uid, aid = u.id, a.id
+        before = (await db.execute(select(func.count()).select_from(PriceHistory))).scalar_one()
+    r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
+    try:
+        await r.hset(f"intraday:{day.isoformat()}:{aid}", mapping={"09:00": "101.0", "09:15": "102.5"})
+        h = {"Authorization": f"Bearer {create_access_token(str(uid))}"}
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            d = (await c.get("/api/v1/portfolio/intraday", headers=h)).json()
+        assert [p["time"] for p in d["points"]] == ["09:00", "09:15"]
+        assert [p["value_eur"] for p in d["points"]] == [1010.0, 1025.0]
+        async with AsyncSessionLocal() as db:
+            assert (await db.execute(select(func.count()).select_from(PriceHistory))).scalar_one() == before
+    except OSError as e:
+        pytest.skip(f"Servizi non disponibili: {e}")
+    finally:
+        await r.delete(f"intraday:{day.isoformat()}:{aid}"); await r.aclose()
+        async with AsyncSessionLocal() as db:
+            await db.execute(delete(User).where(User.id == uid))
+            await db.execute(delete(Asset).where(Asset.id == aid))
+            await db.commit()

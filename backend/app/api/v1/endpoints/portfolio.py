@@ -18,6 +18,7 @@ from app.schemas.portfolio import (
     DividendOut,
     ETFHoldingOut,
     HoldingDetailOut,
+    IntradayOut,
     PerformanceOut,
     PortfolioSummaryOut,
     PositionOut,
@@ -452,6 +453,36 @@ async def get_summary(
 
 
 # ── Performance (serie temporale) ────────────────────────────────────────────
+
+
+@router.get("/intraday", response_model=IntradayOut)
+async def get_intraday(
+    account_id: int | None = Query(None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Valore del portafoglio a intervalli di 15 minuti per la sessione di oggi (Borsa Italiana).
+    I campioni sono solo in Redis (scadenza automatica), mai su PostgreSQL."""
+    from app.services.market_data import intraday as intr
+    day = intr.today_rome()
+    transactions = await _load_all_transactions(db, current_user.id)
+    if account_id is not None:
+        transactions = [tx for tx in transactions if tx.account_id == account_id]
+    positions = calculate_positions(transactions)
+    if not positions:
+        return IntradayOut(date=day, base_value_eur=0.0, points=[])
+    ids = list(positions.keys())
+    cached = await get_cached_prices_bulk(ids)
+    current, prev = {}, {}
+    for aid, data in zip(ids, cached):
+        if data and data.get("price") is not None:
+            fx = data.get("exchange_rate") or 1.0
+            current[aid] = data["price"] * fx
+            if data.get("prev_close") is not None:
+                prev[aid] = data["prev_close"] * fx
+    samples = await intr.get_samples(ids, day)
+    series = intr.build_series({a: p.quantity for a, p in positions.items()}, samples, current, prev)
+    return IntradayOut(date=day, **series)
 
 
 @router.get("/performance", response_model=PerformanceOut)

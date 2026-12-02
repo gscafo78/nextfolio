@@ -178,6 +178,7 @@ Dual role:
 
 Cache keys:
 - `price:{asset_id}` → `{ price, currency, exchange_rate, change_pct, updated_at }` (TTL: 5 min equities, 1 min crypto)
+- `intraday:{YYYY-MM-DD}:{asset_id}` → hash `slot HH:MM → price EUR`, one sample per 15 min during the Borsa Italiana session (TTL 20 h, never persisted to PostgreSQL)
 - `portfolio_performance:{user_id}` → cached performance response (TTL: 10 min)
 - `xray:{user_id}` → cached X-Ray response (TTL: 10 min)
 

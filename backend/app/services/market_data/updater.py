@@ -306,6 +306,14 @@ async def _fetch_history_raw(
 # ── Aggiornamento singolo asset ─────────────────────────────────────────────
 
 
+async def _sample_intraday(asset_id: int, data: dict) -> None:
+    """Campione intraday (solo Redis, con scadenza) nelle ore di borsa."""
+    from app.services.market_data.intraday import record_sample
+    price = data.get("price")
+    if price is not None:
+        await record_sample(asset_id, price * (data.get("exchange_rate") or 1.0))
+
+
 async def refresh_asset_price(db: AsyncSession, asset: Asset) -> dict | None:
     data = await _fetch_current_price(asset)
     if not data or data.get("price") is None:
@@ -326,6 +334,7 @@ async def refresh_asset_price(db: AsyncSession, asset: Asset) -> dict | None:
     ttl = _CACHE_TTL_CRYPTO if asset.type == AssetType.CRYPTO else _stock_ttl()
     await cache_price(asset.id, data, ttl)
     await publish_price_update(asset.id, data)
+    await _sample_intraday(asset.id, data)
     return data
 
 
@@ -419,6 +428,7 @@ async def refresh_all_crypto_prices(db: AsyncSession) -> int:
         if data and data.get("price") is not None:
             await cache_price(asset.id, data, _CACHE_TTL_CRYPTO)
             await publish_price_update(asset.id, data)
+            await _sample_intraday(asset.id, data)
             count += 1
     return count
 

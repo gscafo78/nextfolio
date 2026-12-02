@@ -5,6 +5,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.17.0] — 2026-12-02
+### Added
+- **Grafico intraday per «Oggi» nella Dashboard**: invece della retta ieri→adesso, la curva mostra il valore del portafoglio **ogni 15 minuti dalle 09:00 alle 17:30** (sessione di Borsa Italiana), con asse orario fisso e ultimo punto allineato ai prezzi live
+- I campioni sono **solo in Redis** (`intraday:{data}:{asset_id}`, scadenza 20 h): nessuna riga in PostgreSQL né in `price_history`, il database non cresce. Nessun nuovo job: il campionamento avviene negli aggiornamenti prezzi già esistenti (azioni ogni 15 min, crypto ogni 5 min nello stesso slot)
+- API `GET /portfolio/intraday`; modulo `services/market_data/intraday.py` con test (slot, forward-fill, base = chiusura precedente, scadenza Redis, nessuna scrittura su DB)
+### Note
+- La curva usa le quantità attuali e si compone dal momento in cui il worker è attivo; nei festivi o senza campioni resta la retta ieri→adesso
+
+---
+
 ## [1.16.0] — 2026-11-20
 ### Added
 - **Monitoraggio convenienza vendita delle obbligazioni**: interruttore nella scheda Cedole del dettaglio titolo; ogni giorno lavorativo alle 10:00 (task Celery `check_bond_monitors`) confronta, **al netto delle imposte** (12,5% titoli di Stato, 26% altre obbligazioni), *vendere ora* (prezzo + rateo) con *tenere a scadenza* (rimborso + cedole ancora da incassare) e invia **una email** quando vendere conviene; si riarma solo se il vantaggio sparisce e poi si ripresenta. Mostra vantaggio e **prezzo di pareggio**; si spegne da solo se la posizione si chiude o il titolo scade

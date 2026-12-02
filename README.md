@@ -3,7 +3,7 @@
 > Self-hosted wealth management and portfolio tracker for the Italian market.
 
 **Stack:** React + TypeScript · FastAPI · PostgreSQL · Redis · Celery · Docker  
-**Current version:** 1.16.0 · [Changelog](CHANGELOG.md)
+**Current version:** 1.17.0 · [Changelog](CHANGELOG.md)
 
 ---
 

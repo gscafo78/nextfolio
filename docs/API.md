@@ -118,6 +118,12 @@ GET /portfolio/summary
 ```
 `total_pnl_eur` = unrealized + realized (closed positions included) + `income_eur` (coupons, dividends, interest net of separate fees). `total_invested_eur` is the cost basis of open positions. `total_value_eur` is the value of investments; `cash_eur` is the sum of the accounts' latest cash balances and `net_worth_eur` = investments + cash. Cash is part of the allocation (`Monetario`) but not of P&L or TWRR.
 
+### Intraday (Dashboard "Today")
+```
+GET /portfolio/intraday?account_id=1
+```
+Portfolio value every 15 minutes (09:00–17:30 Europe/Rome) with current quantities: `{date, base_value_eur (previous close), points: [{time, value_eur, change_eur, change_pct}]}`. Samples live only in Redis (never in PostgreSQL); empty `points` outside the session or before the first sample.
+
 ### Performance History
 ```
 GET /portfolio/performance?period=1y&account_id=1

@@ -196,6 +196,8 @@ The Dashboard is the home screen. It shows the current state of your portfolio.
 
 ### Period Selector
 
+With **Today**, the Dashboard chart plots the portfolio value every 15 minutes from the Milan open (09:00) to the close (17:30), against the previous close. These samples are kept only temporarily and are not stored in the database; the curve fills in during the day (on holidays, or before the first sample, a straight line previous close → now is shown).
+
 The global period selector (top right) filters the Performance card and the P&L chart. Available periods: 1W, 1M, 3M, 6M, 1Y, YTD, Max.
 
 ### Charts and Breakdown

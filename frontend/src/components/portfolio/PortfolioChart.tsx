@@ -18,6 +18,7 @@ interface ChartPoint {
   value: number;
   pct: number; // TWRR % from backend
   pnlEur: number; // net P&L EUR from period start
+  t: number; // minuti dalla mezzanotte (solo intraday)
 }
 
 interface PortfolioChartProps {
@@ -25,20 +26,25 @@ interface PortfolioChartProps {
   isLoading: boolean;
   header?: ReactNode;
   height?: number;
+  /** Punti = orari della sessione odierna: asse X in HH:mm fisso 09:00–17:30, P&L già rispetto alla chiusura precedente. */
+  intraday?: boolean;
 }
 
-export function PortfolioChart({ series, isLoading, header, height = 220 }: PortfolioChartProps) {
+export function PortfolioChart({ series, isLoading, header, height = 220, intraday = false }: PortfolioChartProps) {
   const { t, i18n } = useTranslation();
   const dfLocale = getDateFnsLocale(i18n.language);
   const intlLocale = getIntlLocale(i18n.language);
 
-  const pnlAtStart = series[0]?.pnl_eur ?? 0;
+  const pnlAtStart = intraday ? 0 : (series[0]?.pnl_eur ?? 0);
+  const minutesOf = (d: string) => Number(d.slice(11, 13)) * 60 + Number(d.slice(14, 16));
+  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 
   const chartData: ChartPoint[] = series.map((pt) => ({
     date: pt.date,
     value: pt.value_eur ?? 0,
     pct: pt.twrr_pct ?? 0,
     pnlEur: (pt.pnl_eur ?? 0) - pnlAtStart,
+    t: intraday ? minutesOf(pt.date) : 0,
   }));
 
   const yearTicks = chartData
@@ -60,7 +66,7 @@ export function PortfolioChart({ series, isLoading, header, height = 220 }: Port
     return (
       <div className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs shadow-lg">
         <p className="text-gray-400 mb-1">
-          {format(new Date(label), "d MMM yyyy", { locale: dfLocale })}
+          {intraday ? hhmm(pt.t) : format(new Date(label), "d MMM yyyy", { locale: dfLocale })}
         </p>
         <p className={`font-bold text-sm ${pos ? "text-green-600" : "text-red-600"}`}>
           {pos ? "+" : ""}{pt.pct.toFixed(2)} %
@@ -108,9 +114,10 @@ export function PortfolioChart({ series, isLoading, header, height = 220 }: Port
           </defs>
 
           <XAxis
-            dataKey="date"
-            ticks={yearTicks}
-            tickFormatter={(d) => new Date(d).getFullYear().toString()}
+            dataKey={intraday ? "t" : "date"}
+            {...(intraday ? { type: "number" as const, domain: [540, 1050] as [number, number] } : {})}
+            ticks={intraday ? [540, 600, 660, 720, 780, 840, 900, 960, 1020] : yearTicks}
+            tickFormatter={(d) => (intraday ? hhmm(Number(d)) : new Date(d).getFullYear().toString())}
             tick={{ fontSize: 10, fill: "#94a3b8" }}
             tickLine={false}
             axisLine={false}

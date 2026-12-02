@@ -50,6 +50,22 @@ class PerformancePoint(BaseModel):
     income_eur: float = 0.0       # proventi netti dall'ultima data di valutazione
 
 
+class IntradayPoint(BaseModel):
+    time: str                     # "HH:MM" (Europe/Rome)
+    value_eur: float
+    change_eur: float             # rispetto alla chiusura precedente
+    change_pct: float
+
+
+class IntradayOut(BaseModel):
+    date: datetime.date
+    base_value_eur: float         # valore alla chiusura precedente
+    points: list[IntradayPoint]
+    open_time: str = "09:00"
+    close_time: str = "17:30"
+    interval_minutes: int = 15
+
+
 class PerformanceOut(BaseModel):
     period: str
     twrr_pct: float

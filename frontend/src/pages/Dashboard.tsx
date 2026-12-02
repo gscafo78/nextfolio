@@ -142,6 +142,15 @@ export function Dashboard() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // Grafico "Oggi": campioni ogni 15 min (solo Redis lato server)
+  const { data: intradayData, isLoading: intradayLoading } = useQuery({
+    queryKey: ["portfolio-intraday"],
+    queryFn:  () => portfolioService.getIntraday(),
+    enabled:  period === "today",
+    refetchInterval: 60 * 1000,
+    staleTime: 30 * 1000,
+  });
+
   const accountPerfQueries = useQueries({
     queries: accounts.map((acc) => ({
       queryKey: ["portfolio-performance", period, acc.id],
@@ -206,11 +215,25 @@ export function Dashboard() {
     ? dailyChangePct
     : (lastPerfPt ? lastPerfPt.twrr_pct : null);
 
-  // For "oggi": synthesise a 2-point series from live prices.
-  // price_history has no intraday data so perfSeries is always empty for today's date.
+  // "Oggi": curva a campioni di 15 minuti (09:00–17:30) dal backend; l'ultimo punto è il valore live.
+  // Senza campioni (primo avvio, festivi) → retta chiusura precedente → adesso.
+  const isIntraday = period === "today" && (intradayData?.points.length ?? 0) > 0;
   const chartSeries = (() => {
     if (period !== "today" || !hasPrices) return perfSeries;
     const prevValue = totalValue - dailyChange;
+    if (isIntraday && intradayData) {
+      const day = intradayData.date;
+      const pts = intradayData.points.map((p) => ({
+        date: `${day}T${p.time}:00`, value_eur: p.value_eur, invested_eur: totalInvested,
+        pnl_eur: p.change_eur, twrr_pct: p.change_pct,
+      }));
+      const nowRome = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+      if (pts.length && nowRome > pts[pts.length - 1].date.slice(11, 16) && nowRome <= "17:35") {
+        pts.push({ date: `${day}T${nowRome}:00`, value_eur: totalValue, invested_eur: totalInvested,
+          pnl_eur: dailyChange, twrr_pct: dailyChangePct ?? 0 });
+      }
+      return pts;
+    }
     const todayStr  = new Date().toISOString().slice(0, 10);
     const prevStr   = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
     return [
@@ -380,8 +403,9 @@ export function Dashboard() {
               <div className="md:col-span-2">
                 <PortfolioChart
                   series={chartSeries}
-                  isLoading={perfLoading && chartSeries.length === 0}
+                  isLoading={(period === "today" ? intradayLoading : perfLoading) && chartSeries.length === 0}
                   height={180}
+                  intraday={isIntraday}
                 />
               </div>
 
