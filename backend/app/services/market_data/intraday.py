@@ -19,8 +19,8 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 TZ = ZoneInfo("Europe/Rome")
-SESSION_OPEN = dt.time(6, 0)      # finestra del grafico «Oggi»: 06:00 → 20:00 (Europe/Rome)
-SESSION_CLOSE = dt.time(20, 0)
+SESSION_OPEN = dt.time(9, 0)      # finestra del grafico «Oggi»: 09:00 → 18:00 (Europe/Rome)
+SESSION_CLOSE = dt.time(18, 0)
 INTERVAL = 5                    # minuti per punto del grafico «Oggi» (barre Yahoo a 5 minuti)
 SAMPLE_TTL = 36 * 3600          # la chiave è per giorno: scade da sola entro la mattina dopo
 
@@ -34,7 +34,7 @@ def _key(day: dt.date, asset_id: int) -> str:
 
 
 def session_slots(interval: int = INTERVAL) -> list[str]:
-    """Slot "HH:MM" da 06:00 a 20:00 ogni ``interval`` minuti."""
+    """Slot "HH:MM" da 09:00 a 18:00 ogni ``interval`` minuti."""
     out, cur = [], dt.datetime.combine(dt.date(2000, 1, 1), SESSION_OPEN)
     end = dt.datetime.combine(dt.date(2000, 1, 1), SESSION_CLOSE)
     while cur <= end:
@@ -44,7 +44,7 @@ def session_slots(interval: int = INTERVAL) -> list[str]:
 
 
 def slot_for(now: dt.datetime, interval: int = INTERVAL) -> str | None:
-    """Slot di ``now`` (arrotondato per difetto all'intervallo); None fuori dalla finestra 06:00–20:00."""
+    """Slot di ``now`` (arrotondato per difetto all'intervallo); None fuori dalla finestra 09:00–18:00."""
     local = now.astimezone(TZ) if now.tzinfo else now.replace(tzinfo=TZ)
     t = local.time()
     if t < SESSION_OPEN or t > SESSION_CLOSE:
@@ -55,7 +55,7 @@ def slot_for(now: dt.datetime, interval: int = INTERVAL) -> str | None:
 
 
 def current_slot(now: dt.datetime, interval: int) -> str | None:
-    """Ultimo slot disponibile ora: dopo le 20:00 resta l'ultimo della finestra, prima delle 06:00 None."""
+    """Ultimo slot disponibile ora: dopo le 18:00 resta l'ultimo della finestra, prima delle 09:00 None."""
     local = now.astimezone(TZ) if now.tzinfo else now.replace(tzinfo=TZ)
     if local.time() > SESSION_CLOSE:
         return session_slots(interval)[-1]

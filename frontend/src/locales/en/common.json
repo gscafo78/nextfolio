@@ -224,7 +224,12 @@
     "commissions": "Fees",
     "fxDateNote": "1 {{currency}} = {{rate}} EUR — rate of {{date}}",
     "fxNoteSimple": "1 {{currency}} = {{rate}} EUR",
-    "loadingRate": "Loading..."
+    "loadingRate": "Loading...",
+    "priceCorrectedTitle": "Price corrected automatically",
+    "priceCorrectedBody": "The price entered for {{asset}} was {{deviation}}% away from the market: the amount was kept and the quantity recalculated at the market price.",
+    "priceCorrectedEntered": "Entered",
+    "priceCorrectedSaved": "Saved",
+    "priceCorrectedHint": "If the actual execution price differs, you can edit it from the transaction list."
   },
   "performance": {
     "title": "Performance",

@@ -11,14 +11,14 @@ def at(h, m, day=2):  # 2 dicembre 2026 = mercoledì
     return dt.datetime(2026, 12, day, h, m, tzinfo=TZ)
 
 
-def test_slots_cover_window_6_to_20():
+def test_slots_cover_window_9_to_18():
     s = session_slots(15)
-    assert s[0] == "06:00" and s[-1] == "20:00" and len(s) == 57
+    assert s[0] == "09:00" and s[-1] == "18:00" and len(s) == 37
 
 
 @pytest.mark.parametrize("now,exp", [
     (at(9, 0), "09:00"), (at(9, 14), "09:00"), (at(9, 15), "09:15"), (at(17, 45), "17:45"),
-    (at(0, 3), None), (at(5, 59), None), (at(6, 0), "06:00"), (at(20, 0), "20:00"), (at(20, 1), None),
+    (at(0, 3), None), (at(8, 59), None), (at(18, 0), "18:00"), (at(18, 1), None), (at(20, 0), None),
     (at(12, 0, day=5), "12:00"),  # sabato
 ])
 def test_slot_for(now, exp):
@@ -50,8 +50,8 @@ def test_missing_prev_close_uses_current_for_base():
 
 
 @pytest.mark.parametrize("interval,count,now,exp", [
-    (5, 169, at(9, 12), "09:10"), (5, 169, at(17, 55), "17:55"),
-    (10, 85, at(9, 29), "09:20"), (30, 29, at(9, 59), "09:30"), (30, 29, at(20, 0), "20:00"),
+    (5, 109, at(9, 12), "09:10"), (5, 109, at(17, 55), "17:55"),
+    (10, 55, at(9, 29), "09:20"), (30, 19, at(9, 59), "09:30"), (30, 19, at(18, 0), "18:00"),
 ])
 def test_configurable_interval(interval, count, now, exp):
     assert len(session_slots(interval)) == count
@@ -67,7 +67,7 @@ def test_series_with_5_min_slots():
 
 
 def test_current_slot_after_close_and_before_open():
-    assert intr.current_slot(at(21, 30), 5) == "20:00" and intr.current_slot(at(5, 0), 5) is None
+    assert intr.current_slot(at(21, 30), 5) == "18:00" and intr.current_slot(at(8, 0), 5) is None
     assert intr.current_slot(at(9, 12), 5) == "09:10"
 
 
@@ -95,7 +95,7 @@ async def test_redis_roundtrip_ttl_and_overwrite():
     try:
         assert await intr.record_sample(aid, 12.5, at(9, 7)) is True
         assert await intr.record_sample(aid, 13.0, at(9, 8)) is True       # stesso slot: vince l'ultimo
-        assert await intr.record_sample(aid, 14.0, at(5, 50)) is False      # fuori finestra 06–20
+        assert await intr.record_sample(aid, 14.0, at(5, 50)) is False      # fuori finestra 09–18
         got = await intr.get_samples([aid], dt.date(2026, 12, 2))
         assert got[aid] == {"09:05": 13.0}
         r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)

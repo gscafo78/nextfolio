@@ -5,6 +5,22 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.20.1] — 2026-12-02
+### Changed
+- **Grafico «Oggi» della Dashboard con ascisse 09:00–18:00** (era 06:00–20:00), tacche ogni ora. Anche la curva usa solo i punti in questa finestra; dopo le 18:00 l'ultimo punto (18:00) mostra il valore live
+
+---
+
+## [1.20.0] — 2026-12-02
+### Added
+- **Controllo automatico del prezzo all'inserimento di una transazione**: per acquisti e vendite il backend confronta il prezzo inserito con quello di mercato (prezzo live se la data è oggi, altrimenti la chiusura in `price_history` del giorno o dell'ultimo giorno di borsa entro 5 giorni). Se lo scostamento supera il **25%** mantiene il controvalore (quantità × prezzo), registra il prezzo di mercato, ricalcola la quantità e lo annota nelle note. Il form mostra un avviso con i valori inseriti e quelli registrati. Senza prezzo di riferimento la transazione resta invariata; dividendi, cedole, interessi e costi non sono controllati
+- Prima un prezzo sbagliato produceva un guadagno o una perdita fittizi nella performance del giorno (es. 500 € di MSCI World registrati a 40,59 € invece di 130,52 € → circa +1.100 € in un giorno)
+- Modulo `services/price_check.py` con test; `POST /transactions` restituisce `price_correction` quando il prezzo è stato corretto
+### Changed
+- Dopo il salvataggio di una transazione il form aggiorna anche Dashboard e Performance
+
+---
+
 ## [1.19.2] — 2026-12-02
 ### Fixed
 - **Grafico «Oggi» vuoto/sbagliato quando la cache prezzi era scaduta**: la cache durava 5 minuti ma il job gira ogni 15, quindi per 2/3 del tempo mancavano prezzo corrente e chiusura precedente (base 0, nessuna barra Yahoo). Ora la cache prezzi in orario di borsa dura 20 minuti e, se un titolo manca comunque, l'endpoint rilegge il prezzo live solo per quello

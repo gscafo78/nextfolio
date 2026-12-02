@@ -240,7 +240,7 @@ export function Dashboard() {
     ? dailyChangePct
     : (lastPerfPt ? lastPerfPt.twrr_pct : null);
 
-  // "Oggi": curva a campioni regolari (intervallo da Admin) nella finestra 06:00–20:00 dal backend; l'ultimo punto è il valore live.
+  // "Oggi": curva a campioni regolari (intervallo da Admin) nella finestra 09:00–18:00 dal backend; l'ultimo punto è il valore live (dopo le 18:00 resta sulle 18:00).
   // Senza campioni (primo avvio, festivi) → retta chiusura precedente → adesso.
   const isIntraday = period === "today" && (intradayData?.points.length ?? 0) > 0;
   const chartSeries = (() => {
@@ -253,10 +253,11 @@ export function Dashboard() {
         pnl_eur: p.change_eur, twrr_pct: p.change_pct,
       }));
       const nowRome = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
-      if (pts.length && nowRome > pts[pts.length - 1].date.slice(11, 16)) {
-        pts.push({ date: `${day}T${nowRome}:00`, value_eur: totalValue, invested_eur: totalInvested,
-          pnl_eur: dailyChange, twrr_pct: dailyChangePct ?? 0 });
-      }
+      const liveTime = nowRome > "18:00" ? "18:00" : nowRome;   // asse fisso 09:00–18:00
+      const live = { date: `${day}T${liveTime}:00`, value_eur: totalValue, invested_eur: totalInvested,
+        pnl_eur: dailyChange, twrr_pct: dailyChangePct ?? 0 };
+      if (pts.length && liveTime > pts[pts.length - 1].date.slice(11, 16)) pts.push(live);
+      else if (pts.length && liveTime === pts[pts.length - 1].date.slice(11, 16)) pts[pts.length - 1] = live;
       return pts;
     }
     const todayStr  = new Date().toISOString().slice(0, 10);

@@ -12,6 +12,7 @@ import {
   fxService,
   transactionService,
   type Asset,
+  type PriceCorrection,
 } from "@/services/transactions";
 import { bondService, type BondDetailCreate, FREQUENCY_LABELS, type CouponFrequency } from "@/services/bonds";
 import { AssetAutocomplete } from "./AssetAutocomplete";
@@ -55,6 +56,8 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
   });
   const [enriching, setEnriching] = useState(false);
   const [enrichError, setEnrichError] = useState<string | null>(null);
+  // Prezzo corretto dal backend: si mostra l'avviso prima di chiudere il form
+  const [correction, setCorrection] = useState<{ c: PriceCorrection; symbol: string; currency: string } | null>(null);
   const qc = useQueryClient();
 
   const { data: accounts = [] } = useQuery({
@@ -172,17 +175,44 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
       }
       return tx;
     },
-    onSuccess: () => {
+    onSuccess: (tx) => {
       qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["portfolio-dashboard"] });
+      qc.invalidateQueries({ queryKey: ["portfolio-performance"] });
       qc.invalidateQueries({ queryKey: ["upcoming-coupons"] });
       reset();
       setSelectedAsset(null);
       setPriceCurrency("EUR");
       setBondFields({ face_value: 100, coupon_rate: 0, coupon_frequency: "SEMI_ANNUAL", first_coupon_date: "", maturity_date: "", issue_date: "" });
       setShowBondSection(false);
+      if (tx.price_correction) {
+        setCorrection({ c: tx.price_correction, symbol: tx.asset?.name || tx.asset?.symbol || "", currency: tx.price_currency });
+        return;
+      }
       onSuccess?.();
     },
   });
+
+  if (correction) {
+    const { c, symbol, currency } = correction;
+    const fmt = (v: number, d = 6) => v.toLocaleString(getIntlLocale(i18n.language), { maximumFractionDigits: d });
+    return (
+      <div className="space-y-4">
+        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2">
+          <p className="font-semibold">{t("transactionForm.priceCorrectedTitle")}</p>
+          <p>{t("transactionForm.priceCorrectedBody", { asset: symbol, deviation: fmt(c.deviation_pct, 1) })}</p>
+          <ul className="list-disc pl-5 space-y-0.5">
+            <li>{t("transactionForm.priceCorrectedEntered")}: {fmt(c.original_quantity)} × {fmt(c.original_price, 4)} {currency}</li>
+            <li>{t("transactionForm.priceCorrectedSaved")}: <strong>{fmt(c.quantity)} × {fmt(c.price, 4)} {currency}</strong></li>
+          </ul>
+          <p className="text-xs text-amber-700">{t("transactionForm.priceCorrectedHint")}</p>
+        </div>
+        <div className="flex justify-end">
+          <Button type="button" onClick={() => { setCorrection(null); onSuccess?.(); }}>OK</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit((d) => mutate(d))} className="space-y-4">

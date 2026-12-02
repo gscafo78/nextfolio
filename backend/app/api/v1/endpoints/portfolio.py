@@ -469,7 +469,7 @@ async def get_intraday(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Valore del portafoglio a intervalli di 5 minuti di oggi (finestra 06:00–20:00).
+    """Valore del portafoglio a intervalli di 5 minuti di oggi (finestra 09:00–18:00).
     Barre a 5 minuti lette da Yahoo alla richiesta (cache Redis breve) + campioni salvati come
     fallback; mai su PostgreSQL."""
     from app.services.market_data import intraday as intr

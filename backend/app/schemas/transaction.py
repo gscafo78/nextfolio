@@ -80,6 +80,8 @@ class TransactionOut(BaseModel):
     fee_currency: str
     notes: str | None
     asset: AssetOut
+    # Solo nella risposta alla creazione: presente se il prezzo è stato riportato a quello di mercato
+    price_correction: "PriceCorrectionOut | None" = None
 
     @computed_field
     @property
@@ -88,3 +90,15 @@ class TransactionOut(BaseModel):
         return round(self.quantity * self.price * self.exchange_rate + self.fee, 6)
 
     model_config = {"from_attributes": True}
+
+
+class PriceCorrectionOut(BaseModel):
+    original_quantity: float
+    original_price: float
+    quantity: float
+    price: float
+    reference_price_eur: float
+    deviation_pct: float
+
+
+TransactionOut.model_rebuild()

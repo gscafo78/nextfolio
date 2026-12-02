@@ -7,12 +7,13 @@ from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.transaction import TransactionType
 from app.models.user import User
-from app.schemas.transaction import TransactionCreate, TransactionOut, TransactionUpdate
+from app.schemas.transaction import PriceCorrectionOut, TransactionCreate, TransactionOut, TransactionUpdate
 from app.services.account import get_account
 from app.services.asset import get_or_create_asset
 from app.services.audit import DELETE_TRANSACTION, log_action
 from app.services.csv_import import BrokerFormat, parse_csv
 from app.services.market_data.updater import invalidate_perf_cache
+from app.services.price_check import check_and_correct
 from app.services.transaction import (
     create_transaction,
     delete_transaction,
@@ -50,9 +51,13 @@ async def create(
     account = await get_account(db, body.account_id, current_user.id)
     if not account:
         raise HTTPException(404, "Conto non trovato")
+    body, correction = await check_and_correct(db, body)
     tx = await create_transaction(db, body)
     await invalidate_perf_cache(current_user.id)
-    return tx
+    out = TransactionOut.model_validate(tx)
+    if correction is not None:
+        out.price_correction = PriceCorrectionOut(**correction.as_dict())
+    return out
 
 
 @router.put("/{tx_id}", response_model=TransactionOut)

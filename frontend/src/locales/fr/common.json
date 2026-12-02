@@ -224,7 +224,12 @@
     "commissions": "Frais",
     "fxDateNote": "1 {{currency}} = {{rate}} EUR — taux du {{date}}",
     "fxNoteSimple": "1 {{currency}} = {{rate}} EUR",
-    "loadingRate": "Chargement..."
+    "loadingRate": "Chargement...",
+    "priceCorrectedTitle": "Prix corrigé automatiquement",
+    "priceCorrectedBody": "Le prix saisi pour {{asset}} s'écartait de {{deviation}}% du marché : le montant a été conservé et la quantité recalculée au prix du marché.",
+    "priceCorrectedEntered": "Saisi",
+    "priceCorrectedSaved": "Enregistré",
+    "priceCorrectedHint": "Si le prix d'exécution réel est différent, vous pouvez le modifier depuis la liste des transactions."
   },
   "performance": {
     "title": "Performance",

@@ -57,6 +57,17 @@ export interface Transaction {
   total_eur: number;
   notes: string | null;
   asset: Asset;
+  /** Solo nella risposta alla creazione: prezzo riportato a quello di mercato */
+  price_correction?: PriceCorrection | null;
+}
+
+export interface PriceCorrection {
+  original_quantity: number;
+  original_price: number;
+  quantity: number;
+  price: number;
+  reference_price_eur: number;
+  deviation_pct: number;
 }
 
 export interface TransactionCreate {
