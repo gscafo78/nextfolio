@@ -764,7 +764,7 @@
     "publicRegistration": "Inscription publique",
     "publicRegistrationDesc": "Permet à tout le monde de créer un compte via la page d'inscription.",
     "intradayInterval": "Échantillonnage du graphique « Aujourd'hui »",
-    "intradayIntervalDesc": "Fréquence (en minutes) de mise à jour des prix et d'enregistrement d'un point du graphique intraday du tableau de bord (09:00–17:30). Les échantillons restent uniquement dans Redis.",
+    "intradayIntervalDesc": "Fréquence (en minutes) de mise à jour des prix et d'enregistrement d'un point du graphique intraday du tableau de bord (00:00–24:00). Les échantillons restent uniquement dans Redis.",
     "minutes": "minutes"
   },
   "holdingDetail": {

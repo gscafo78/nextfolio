@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.18.1] — 2026-12-02
+### Changed
+- **Grafico «Oggi» su tutta la giornata**: asse delle ascisse da 00:00 a 24:00 e campionamento 24 ore su 24 (crypto sempre; azioni/ETF dalle 9:00 alle 22:55 nei giorni feriali, quindi anche le borse USA; fuori orario il prezzo resta quello dell'ultima rilevazione). La curva parte dal primo campione del giorno e arriva all'ora corrente. Campioni in Redis con scadenza 36 h (chiave per giorno), sempre mai su PostgreSQL
+
+---
+
 ## [1.18.0] — 2026-12-02
 ### Added
 - **Intervallo di campionamento configurabile dall'admin** (Amministrazione → «Campionamento grafico Oggi»): 5, 10, 15 o 30 minuti, **default 5**. Regola sia la frequenza di aggiornamento dei prezzi azionari nelle ore di borsa sia i punti del grafico intraday «Oggi». Il beat gira ogni 5 minuti e il task (`gated`) parte solo ai multipli dell'intervallo; l'impostazione è nella tabella `app_settings` (`intraday_interval_minutes`) con copia in Redis

@@ -2,6 +2,7 @@ import asyncio
 import math
 from datetime import date, timedelta
 
+import datetime as dt
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -468,7 +469,7 @@ async def get_intraday(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Valore del portafoglio a intervalli di 15 minuti per la sessione di oggi (Borsa Italiana).
+    """Valore del portafoglio a intervalli regolari (impostazione admin) per l'intera giornata di oggi (00:00–24:00).
     I campioni sono solo in Redis (scadenza automatica), mai su PostgreSQL."""
     from app.services.market_data import intraday as intr
     day = intr.today_rome()
@@ -489,7 +490,8 @@ async def get_intraday(
                 prev[aid] = data["prev_close"] * fx
     samples = await intr.get_samples(ids, day)
     interval = await intr.get_interval_db(db)
-    series = intr.build_series({a: p.quantity for a, p in positions.items()}, samples, current, prev, interval=interval)
+    series = intr.build_series({a: p.quantity for a, p in positions.items()}, samples, current, prev, interval=interval,
+                              upto_slot=intr.slot_for(dt.datetime.now(intr.TZ), interval))
     return IntradayOut(date=day, interval_minutes=interval, **series)
 
 

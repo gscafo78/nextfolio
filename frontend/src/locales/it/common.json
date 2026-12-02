@@ -764,7 +764,7 @@
     "publicRegistration": "Registrazione pubblica",
     "publicRegistrationDesc": "Permette a chiunque di creare un account tramite la pagina di registrazione.",
     "intradayInterval": "Campionamento grafico «Oggi»",
-    "intradayIntervalDesc": "Ogni quanti minuti si aggiornano i prezzi e si registra un punto del grafico intraday della Dashboard (09:00–17:30). I campioni restano solo in Redis.",
+    "intradayIntervalDesc": "Ogni quanti minuti si aggiornano i prezzi e si registra un punto del grafico intraday della Dashboard (00:00–24:00). I campioni restano solo in Redis.",
     "minutes": "minuti"
   },
   "holdingDetail": {

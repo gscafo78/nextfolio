@@ -26,7 +26,7 @@ interface PortfolioChartProps {
   isLoading: boolean;
   header?: ReactNode;
   height?: number;
-  /** Punti = orari della sessione odierna: asse X in HH:mm fisso 09:00–17:30, P&L già rispetto alla chiusura precedente. */
+  /** Punti = orari della sessione odierna: asse X in HH:mm fisso 00:00–24:00, P&L già rispetto alla chiusura precedente. */
   intraday?: boolean;
 }
 
@@ -126,8 +126,8 @@ export function PortfolioChart({ series, isLoading, header, height = 220, intrad
 
           <XAxis
             dataKey={intraday ? "t" : "date"}
-            {...(intraday ? { type: "number" as const, domain: [540, 1050] as [number, number] } : {})}
-            ticks={intraday ? [540, 600, 660, 720, 780, 840, 900, 960, 1020] : yearTicks}
+            {...(intraday ? { type: "number" as const, domain: [0, 1440] as [number, number] } : {})}
+            ticks={intraday ? [0, 180, 360, 540, 720, 900, 1080, 1260, 1440] : yearTicks}
             tickFormatter={(d) =>
               intraday ? hhmm(Number(d))
               : shortSpan ? format(new Date(d), "d MMM", { locale: dfLocale })

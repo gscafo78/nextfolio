@@ -61,8 +61,8 @@ class IntradayOut(BaseModel):
     date: datetime.date
     base_value_eur: float         # valore alla chiusura precedente
     points: list[IntradayPoint]
-    open_time: str = "09:00"
-    close_time: str = "17:30"
+    open_time: str = "00:00"
+    close_time: str = "24:00"
     interval_minutes: int = 15
 
 

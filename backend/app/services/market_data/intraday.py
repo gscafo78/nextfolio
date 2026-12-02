@@ -19,14 +19,14 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 TZ = ZoneInfo("Europe/Rome")
-SESSION_OPEN = dt.time(9, 0)
-SESSION_CLOSE = dt.time(17, 30)
+SESSION_OPEN = dt.time(0, 0)      # giornata intera: 00:00 → 24:00 (crypto e borse estere non seguono Milano)
+SESSION_CLOSE = dt.time(23, 59)
 SLOT_MINUTES = 15               # default storico; l'intervallo reale è configurabile (vedi sotto)
 ALLOWED_INTERVALS = (5, 10, 15, 30)
 DEFAULT_INTERVAL = 5
 SETTING_KEY = "intraday_interval_minutes"
 _REDIS_INTERVAL_KEY = "settings:intraday_interval"
-SAMPLE_TTL = 20 * 3600          # i dati spariscono da soli entro la sera/notte stessa
+SAMPLE_TTL = 36 * 3600          # la chiave è per giorno: scade da sola entro la mattina dopo
 
 
 def _redis() -> aioredis.Redis:
@@ -71,7 +71,7 @@ async def get_interval_db(db) -> int:
 
 
 def session_slots(interval: int = SLOT_MINUTES) -> list[str]:
-    """Slot "HH:MM" dalle 09:00 alle 17:30 ogni ``interval`` minuti."""
+    """Slot "HH:MM" da 00:00 a 23:55 ogni ``interval`` minuti."""
     out, cur = [], dt.datetime.combine(dt.date(2000, 1, 1), SESSION_OPEN)
     end = dt.datetime.combine(dt.date(2000, 1, 1), SESSION_CLOSE)
     while cur <= end:
@@ -80,21 +80,11 @@ def session_slots(interval: int = SLOT_MINUTES) -> list[str]:
     return out
 
 
-def slot_for(now: dt.datetime, interval: int = SLOT_MINUTES) -> str | None:
-    """Slot di appartenenza di ``now`` (arrotondato per difetto all'intervallo, max 17:30),
-    oppure None se fuori sessione (weekend, prima delle 09:00, dopo le 17:59)."""
+def slot_for(now: dt.datetime, interval: int = SLOT_MINUTES) -> str:
+    """Slot di appartenenza di ``now`` (arrotondato per difetto all'intervallo, giornata intera)."""
     local = now.astimezone(TZ) if now.tzinfo else now.replace(tzinfo=TZ)
-    if local.weekday() >= 5:
-        return None
-    t = local.time()
-    if t < SESSION_OPEN or t >= dt.time(18, 0):
-        return None
-    total = local.hour * 60 + local.minute
-    total = (total - SESSION_OPEN.hour * 60) // interval * interval + SESSION_OPEN.hour * 60
-    slot = dt.time(total // 60, total % 60)
-    if slot > SESSION_CLOSE:
-        slot = SESSION_CLOSE
-    return slot.strftime("%H:%M")
+    total = (local.hour * 60 + local.minute) // interval * interval
+    return f"{total // 60:02d}:{total % 60:02d}"
 
 
 def today_rome(now: dt.datetime | None = None) -> dt.date:
@@ -105,13 +95,11 @@ def today_rome(now: dt.datetime | None = None) -> dt.date:
 
 
 async def record_sample(asset_id: int, price_eur: float | None, now: dt.datetime | None = None) -> bool:
-    """Registra il prezzo EUR nello slot corrente (l'ultimo scritto vince). False se fuori sessione."""
+    """Registra il prezzo EUR nello slot corrente (l'ultimo scritto vince). """
     if price_eur is None:
         return False
     now = now or dt.datetime.now(TZ)
     slot = slot_for(now, await get_interval())
-    if slot is None:
-        return False
     try:
         key = _key(today_rome(now), asset_id)
         async with _redis() as r:
@@ -156,15 +144,18 @@ def build_series(
       se non c'è ancora un campione: prev_close (se il titolo ha campioni più tardi) oppure il
       prezzo corrente (titolo mai campionato, es. obbligazione illiquida → resta costante);
     - base = Σ qty × prev_close (chiusura precedente; per i titoli senza prev_close, prezzo corrente);
-    - si emettono gli slot da 09:00 fino all'ultimo slot con almeno un campione (o ``upto_slot``).
+    - si emettono gli slot dal primo campione fino a ``upto_slot`` (ora corrente) o, se assente, all'ultimo campione;
+      senza alcun campione la serie è vuota.
     """
     slots = session_slots(interval)
     sampled = [s for aid in quantities for s in samples.get(aid, {})]
-    if upto_slot is None and not sampled:
-        last_idx = -1
+    if not sampled:
+        first_idx, last_idx = 0, -1
     else:
-        last = upto_slot or max(sampled)
-        # ultimo slot ≤ al più recente campione (l'intervallo può essere cambiato nel corso della giornata)
+        # dal primo campione fino a ``upto_slot`` (ora corrente) o all'ultimo campione
+        last = max([*sampled, upto_slot] if upto_slot else sampled)
+        # l'intervallo può essere cambiato nel corso della giornata: si usano gli slot della griglia attuale
+        first_idx = max((i for i, sl in enumerate(slots) if sl <= min(sampled)), default=0)
         last_idx = max((i for i, sl in enumerate(slots) if sl <= last), default=-1)
 
     def price_at(aid: int, slot: str) -> float | None:
@@ -183,7 +174,7 @@ def build_series(
             base += q * p
 
     points = []
-    for slot in slots[: last_idx + 1]:
+    for slot in slots[first_idx : last_idx + 1]:
         value = 0.0
         for aid, q in quantities.items():
             p = price_at(aid, slot)

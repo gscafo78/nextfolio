@@ -764,7 +764,7 @@
     "publicRegistration": "Öffentliche Registrierung",
     "publicRegistrationDesc": "Ermöglicht jedem, über die Registrierungsseite ein Konto zu erstellen.",
     "intradayInterval": "Abtastung des „Heute“-Diagramms",
-    "intradayIntervalDesc": "Wie oft (in Minuten) Kurse aktualisiert und ein Punkt des Intraday-Diagramms im Dashboard gespeichert wird (09:00–17:30). Die Werte bleiben nur in Redis.",
+    "intradayIntervalDesc": "Wie oft (in Minuten) Kurse aktualisiert und ein Punkt des Intraday-Diagramms im Dashboard gespeichert wird (00:00–24:00). Die Werte bleiben nur in Redis.",
     "minutes": "Minuten"
   },
   "holdingDetail": {

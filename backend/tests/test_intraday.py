@@ -11,14 +11,14 @@ def at(h, m, day=2):  # 2 dicembre 2026 = mercoledì
     return dt.datetime(2026, 12, day, h, m, tzinfo=TZ)
 
 
-def test_slots_cover_session():
-    s = session_slots()
-    assert s[0] == "09:00" and s[-1] == "17:30" and len(s) == 35
+def test_slots_cover_whole_day():
+    s = session_slots(15)
+    assert s[0] == "00:00" and s[-1] == "23:45" and len(s) == 96
 
 
 @pytest.mark.parametrize("now,exp", [
-    (at(9, 0), "09:00"), (at(9, 14), "09:00"), (at(9, 15), "09:15"), (at(17, 30), "17:30"),
-    (at(17, 45), "17:30"), (at(8, 45), None), (at(18, 0), None), (at(12, 0, day=5), None),  # sabato
+    (at(9, 0), "09:00"), (at(9, 14), "09:00"), (at(9, 15), "09:15"), (at(17, 45), "17:45"),
+    (at(0, 3), "00:00"), (at(23, 59), "23:45"), (at(21, 20), "21:15"), (at(12, 0, day=5), "12:00"),  # sabato
 ])
 def test_slot_for(now, exp):
     assert slot_for(now) == exp
@@ -49,8 +49,8 @@ def test_missing_prev_close_uses_current_for_base():
 
 
 @pytest.mark.parametrize("interval,count,now,exp", [
-    (5, 103, at(9, 12), "09:10"), (5, 103, at(17, 55), "17:30"),
-    (10, 52, at(9, 29), "09:20"), (30, 18, at(9, 59), "09:30"), (30, 18, at(17, 31), "17:30"),
+    (5, 288, at(9, 12), "09:10"), (5, 288, at(17, 55), "17:55"),
+    (10, 144, at(9, 29), "09:20"), (30, 48, at(9, 59), "09:30"), (30, 48, at(23, 59), "23:30"),
 ])
 def test_configurable_interval(interval, count, now, exp):
     assert len(session_slots(interval)) == count
@@ -66,6 +66,11 @@ def test_normalize_interval_and_series_with_5_min_slots():
     assert [p["time"] for p in pts["points"]] == ["09:00"] and pts["points"][0]["value_eur"] == 10
 
 
+def test_series_extends_to_current_slot_with_forward_fill():
+    pts = build_series({1: 1}, {1: {"09:00": 10}}, {1: 10}, {1: 9}, upto_slot="09:30")
+    assert [p["time"] for p in pts["points"]] == ["09:00", "09:15", "09:30"]
+
+
 async def test_redis_roundtrip_ttl_and_overwrite():
     import redis.asyncio as aioredis
     from app.core.config import settings
@@ -74,9 +79,9 @@ async def test_redis_roundtrip_ttl_and_overwrite():
         await intr.set_interval_cache(15)
         assert await intr.record_sample(aid, 12.5, at(9, 7)) is True
         assert await intr.record_sample(aid, 13.0, at(9, 12)) is True       # stesso slot: vince l'ultimo
-        assert await intr.record_sample(aid, 14.0, at(8, 30)) is False      # fuori sessione
+        assert await intr.record_sample(aid, 14.0, at(0, 20)) is True       # campiona tutta la giornata
         got = await intr.get_samples([aid], dt.date(2026, 12, 2))
-        assert got[aid] == {"09:00": 13.0}
+        assert got[aid] == {"09:00": 13.0, "00:15": 14.0}
         r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
         await r.delete("settings:intraday_interval")
         ttl = await r.ttl(f"intraday:2026-12-02:{aid}")
@@ -121,8 +126,9 @@ async def test_endpoint_builds_curve_and_writes_nothing_to_db():
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             d = (await c.get("/api/v1/portfolio/intraday", headers=h)).json()
         assert d["interval_minutes"] == 5                     # default
-        assert [p["time"] for p in d["points"]] == ["09:00", "09:05", "09:10", "09:15"]
-        assert [p["value_eur"] for p in d["points"]] == [1010.0, 1010.0, 1010.0, 1025.0]   # forward-fill
+        assert [p["time"] for p in d["points"]][:4] == ["09:00", "09:05", "09:10", "09:15"]
+        vals = [p["value_eur"] for p in d["points"]]
+        assert vals[:4] == [1010.0, 1010.0, 1010.0, 1025.0] and set(vals[3:]) == {1025.0}   # forward-fill fino a ora
         async with AsyncSessionLocal() as db:
             assert (await db.execute(select(func.count()).select_from(PriceHistory))).scalar_one() == before
     except OSError as e:
