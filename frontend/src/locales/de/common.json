@@ -763,8 +763,8 @@
     "deleteUserConfirm": "Benutzer {{email}} löschen?",
     "publicRegistration": "Öffentliche Registrierung",
     "publicRegistrationDesc": "Ermöglicht jedem, über die Registrierungsseite ein Konto zu erstellen.",
-    "intradayInterval": "Abtastung des „Heute“-Diagramms",
-    "intradayIntervalDesc": "Wie oft (in Minuten) Kurse aktualisiert und ein Punkt des Intraday-Diagramms im Dashboard gespeichert wird (00:00–24:00). Die Werte bleiben nur in Redis.",
+    "intradayInterval": "Auflösung des „Heute“-Diagramms",
+    "intradayIntervalDesc": "Minuten pro Punkt des Intraday-Diagramms im Dashboard (Fenster 06:00–20:00). Die 5-Minuten-Daten werden beim Laden der Seite gelesen und nicht gespeichert.",
     "minutes": "Minuten"
   },
   "holdingDetail": {

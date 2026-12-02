@@ -763,8 +763,8 @@
     "deleteUserConfirm": "Delete user {{email}}?",
     "publicRegistration": "Public registration",
     "publicRegistrationDesc": "Allow anyone to create an account via the registration page.",
-    "intradayInterval": "\"Today\" chart sampling",
-    "intradayIntervalDesc": "How often (in minutes) prices are refreshed and a point of the Dashboard intraday chart is recorded (00:00–24:00). Samples are kept in Redis only.",
+    "intradayInterval": "\"Today\" chart resolution",
+    "intradayIntervalDesc": "Minutes per point of the Dashboard intraday chart (06:00–20:00 window). The 5-minute data is read when the page loads and is not stored.",
     "minutes": "minutes"
   },
   "holdingDetail": {

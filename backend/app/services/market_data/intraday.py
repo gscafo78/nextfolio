@@ -19,8 +19,8 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 TZ = ZoneInfo("Europe/Rome")
-SESSION_OPEN = dt.time(0, 0)      # giornata intera: 00:00 → 24:00 (crypto e borse estere non seguono Milano)
-SESSION_CLOSE = dt.time(23, 59)
+SESSION_OPEN = dt.time(6, 0)      # finestra del grafico «Oggi»: 06:00 → 20:00 (Europe/Rome)
+SESSION_CLOSE = dt.time(20, 0)
 SLOT_MINUTES = 15               # default storico; l'intervallo reale è configurabile (vedi sotto)
 ALLOWED_INTERVALS = (5, 10, 15, 30)
 DEFAULT_INTERVAL = 5
@@ -71,7 +71,7 @@ async def get_interval_db(db) -> int:
 
 
 def session_slots(interval: int = SLOT_MINUTES) -> list[str]:
-    """Slot "HH:MM" da 00:00 a 23:55 ogni ``interval`` minuti."""
+    """Slot "HH:MM" da 06:00 a 20:00 ogni ``interval`` minuti."""
     out, cur = [], dt.datetime.combine(dt.date(2000, 1, 1), SESSION_OPEN)
     end = dt.datetime.combine(dt.date(2000, 1, 1), SESSION_CLOSE)
     while cur <= end:
@@ -80,11 +80,23 @@ def session_slots(interval: int = SLOT_MINUTES) -> list[str]:
     return out
 
 
-def slot_for(now: dt.datetime, interval: int = SLOT_MINUTES) -> str:
-    """Slot di appartenenza di ``now`` (arrotondato per difetto all'intervallo, giornata intera)."""
+def slot_for(now: dt.datetime, interval: int = SLOT_MINUTES) -> str | None:
+    """Slot di ``now`` (arrotondato per difetto all'intervallo); None fuori dalla finestra 06:00–20:00."""
     local = now.astimezone(TZ) if now.tzinfo else now.replace(tzinfo=TZ)
-    total = (local.hour * 60 + local.minute) // interval * interval
+    t = local.time()
+    if t < SESSION_OPEN or t > SESSION_CLOSE:
+        return None
+    base = SESSION_OPEN.hour * 60
+    total = base + ((local.hour * 60 + local.minute) - base) // interval * interval
     return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def current_slot(now: dt.datetime, interval: int) -> str | None:
+    """Ultimo slot disponibile ora: dopo le 20:00 resta l'ultimo della finestra, prima delle 06:00 None."""
+    local = now.astimezone(TZ) if now.tzinfo else now.replace(tzinfo=TZ)
+    if local.time() > SESSION_CLOSE:
+        return session_slots(interval)[-1]
+    return slot_for(now, interval)
 
 
 def today_rome(now: dt.datetime | None = None) -> dt.date:
@@ -100,6 +112,8 @@ async def record_sample(asset_id: int, price_eur: float | None, now: dt.datetime
         return False
     now = now or dt.datetime.now(TZ)
     slot = slot_for(now, await get_interval())
+    if slot is None:
+        return False
     try:
         key = _key(today_rome(now), asset_id)
         async with _redis() as r:
@@ -187,3 +201,114 @@ def build_series(
             "change_pct": round((value - base) / base * 100, 4) if base > 0 else 0.0,
         })
     return {"base_value_eur": round(base, 2), "points": points}
+
+
+# ── Barre intraday da Yahoo (lette alla richiesta, cache Redis breve) ─────────
+
+_BARS_TTL = 270                  # ~4,5 min: più utenti/ricariche condividono la stessa lettura
+_TICKER_TTL = 7 * 86400
+_NO_TICKER_TTL = 6 * 3600        # titoli senza dati intraday (es. BTP): non si riprova a ogni richiesta
+_FETCH_TIMEOUT = 8
+
+
+def _ticker_candidates(asset) -> list[str]:
+    from app.services.market_data.yahoo import _ticker
+    out = []
+    if asset.yahoo_ticker:
+        out.append(asset.yahoo_ticker)
+    out.append(_ticker(asset.symbol, asset.exchange))
+    return out
+
+
+def _bars_from_df(df, day: dt.date, interval: int) -> dict[str, float]:
+    """DataFrame yfinance (barre da 5 min) → {slot: ultimo close dello slot} per il giorno indicato."""
+    out: dict[str, float] = {}
+    if df is None or len(df) == 0:
+        return out
+    for ts, close in zip(df.index, df["Close"]):
+        local = ts.tz_convert(TZ) if getattr(ts, "tzinfo", None) else ts.replace(tzinfo=TZ)
+        if local.date() != day or close != close:      # close != close → NaN
+            continue
+        slot = slot_for(local, interval)
+        if slot is not None:
+            out[slot] = float(close)                  # le barre sono in ordine: l'ultima dello slot vince
+    return out
+
+
+def _yahoo_history_5m(ticker: str):
+    import yfinance as yf
+    return yf.Ticker(ticker).history(period="1d", interval="5m")
+
+
+async def _fetch_asset_bars(asset, day: dt.date, interval: int) -> dict[str, float]:
+    """Barre di oggi in valuta nativa di Yahoo ({} se il titolo non ha dati intraday)."""
+    import asyncio
+    import json
+    key = f"intraday:bars:{day.isoformat()}:{asset.id}:{interval}"
+    async with _redis() as r:
+        cached = await r.get(key)
+        if cached is not None:
+            return json.loads(cached)
+        if await r.get(f"intraday:noticker:{asset.id}"):
+            return {}
+        known = await r.get(f"intraday:ticker:{asset.id}")
+    cands = [known] if known else _ticker_candidates(asset)
+    if not known and asset.isin and not asset.yahoo_ticker:
+        from app.services.market_data.yahoo import _is_isin_like, resolve_ticker_by_isin
+        try:
+            found = await resolve_ticker_by_isin(asset.isin)
+            if found and not _is_isin_like(found):
+                cands.append(found)
+        except Exception:
+            pass
+    bars: dict[str, float] = {}
+    used = None
+    for t in dict.fromkeys(cands):
+        try:
+            df = await asyncio.wait_for(asyncio.to_thread(_yahoo_history_5m, t), _FETCH_TIMEOUT)
+            bars = _bars_from_df(df, day, interval)
+        except Exception as e:
+            logger.debug(f"[intraday] {asset.symbol} {t}: {e}")
+            bars = {}
+        if bars:
+            used = t
+            break
+    async with _redis() as r:
+        if used:
+            await r.setex(f"intraday:ticker:{asset.id}", _TICKER_TTL, used)
+            await r.setex(key, _BARS_TTL, json.dumps(bars))
+        elif not known:
+            await r.setex(f"intraday:noticker:{asset.id}", _NO_TICKER_TTL, "1")
+        else:
+            await r.setex(key, _BARS_TTL, json.dumps({}))      # mercato chiuso/festivo: riprova fra poco
+    return bars
+
+
+def anchor_bars(bars: dict[str, float], current_eur: float | None) -> dict[str, float]:
+    """Yahoo dà la *forma* della giornata: la scala si ancora al prezzo EUR corrente dell'app
+    (evita differenze di valuta/quotazione fra fonti; l'ultimo punto coincide col prezzo reale)."""
+    if not bars or not current_eur:
+        return {}
+    last = bars[max(bars)]
+    if last <= 0:
+        return {}
+    k = current_eur / last
+    return {slot: p * k for slot, p in bars.items()}
+
+
+async def get_day_bars(assets: list, current_eur: dict[int, float], day: dt.date, interval: int) -> dict[int, dict[str, float]]:
+    """asset_id → {slot: prezzo EUR} da Yahoo per i titoli non crypto (in parallelo, errori ignorati)."""
+    import asyncio
+    sem = asyncio.Semaphore(6)
+
+    async def one(a):
+        async with sem:
+            try:
+                return a.id, anchor_bars(await _fetch_asset_bars(a, day, interval), current_eur.get(a.id))
+            except Exception as e:
+                logger.warning(f"[intraday] barre non disponibili per {a.symbol}: {e}")
+                return a.id, {}
+
+    from app.models.asset import AssetType
+    res = await asyncio.gather(*[one(a) for a in assets if a.type != AssetType.CRYPTO])
+    return {aid: b for aid, b in res if b}

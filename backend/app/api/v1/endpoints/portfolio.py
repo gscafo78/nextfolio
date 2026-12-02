@@ -469,8 +469,9 @@ async def get_intraday(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Valore del portafoglio a intervalli regolari (impostazione admin) per l'intera giornata di oggi (00:00–24:00).
-    I campioni sono solo in Redis (scadenza automatica), mai su PostgreSQL."""
+    """Valore del portafoglio a intervalli regolari (impostazione admin) di oggi (finestra 06:00–20:00).
+    Barre a 5 minuti lette da Yahoo alla richiesta (cache Redis breve) + campioni salvati come
+    fallback; mai su PostgreSQL."""
     from app.services.market_data import intraday as intr
     day = intr.today_rome()
     transactions = await _load_all_transactions(db, current_user.id)
@@ -488,10 +489,14 @@ async def get_intraday(
             current[aid] = data["price"] * fx
             if data.get("prev_close") is not None:
                 prev[aid] = data["prev_close"] * fx
-    samples = await intr.get_samples(ids, day)
     interval = await intr.get_interval_db(db)
+    samples = await intr.get_samples(ids, day)               # campioni salvati (fallback, crypto)
+    assets = list((await db.execute(select(Asset).where(Asset.id.in_(ids)))).scalars())
+    bars = await intr.get_day_bars(assets, current, day, interval)    # barre Yahoo lette ora (cache 4,5 min)
+    for aid, b in bars.items():
+        samples[aid] = {**samples.get(aid, {}), **b}
     series = intr.build_series({a: p.quantity for a, p in positions.items()}, samples, current, prev, interval=interval,
-                              upto_slot=intr.slot_for(dt.datetime.now(intr.TZ), interval))
+                               upto_slot=intr.current_slot(dt.datetime.now(intr.TZ), interval))
     return IntradayOut(date=day, interval_minutes=interval, **series)
 
 

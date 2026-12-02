@@ -5,6 +5,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.19.0] — 2026-12-02
+### Changed
+- **Grafico «Oggi» letto alla richiesta invece di campionato di continuo**: a ogni caricamento della Dashboard il backend legge da Yahoo le **barre a 5 minuti di oggi** dei titoli (in parallelo, cache Redis condivisa di ~4,5 min, ticker funzionante ricordato), le ancora al prezzo EUR corrente dell'app (Yahoo dà la forma della giornata, l'ultimo punto coincide col prezzo reale) e ricostruisce la curva. Dove Yahoo non ha dati intraday (es. BTP) si usano i campioni salvati e, in mancanza, il prezzo resta piatto. **Il job dei prezzi torna a ogni 15 minuti** (nessun campionamento a 5 minuti: meno chiamate a Yahoo/Borsa Italiana)
+- **Finestra del grafico 06:00–20:00** (era 00:00–24:00)
+- L'impostazione admin ora è la *risoluzione* del grafico (5/10/15/30 minuti, default 5): non cambia più la frequenza degli aggiornamenti prezzi
+- Le crypto restano campionate dal job esistente ogni 5 minuti (solo Redis)
+
+---
+
 ## [1.18.1] — 2026-12-02
 ### Changed
 - **Grafico «Oggi» su tutta la giornata**: asse delle ascisse da 00:00 a 24:00 e campionamento 24 ore su 24 (crypto sempre; azioni/ETF dalle 9:00 alle 22:55 nei giorni feriali, quindi anche le borse USA; fuori orario il prezzo resta quello dell'ultima rilevazione). La curva parte dal primo campione del giorno e arriva all'ora corrente. Campioni in Redis con scadenza 36 h (chiave per giorno), sempre mai su PostgreSQL

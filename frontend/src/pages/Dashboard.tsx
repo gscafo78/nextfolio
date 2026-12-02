@@ -240,7 +240,7 @@ export function Dashboard() {
     ? dailyChangePct
     : (lastPerfPt ? lastPerfPt.twrr_pct : null);
 
-  // "Oggi": curva a campioni regolari (intervallo da Admin) su tutta la giornata 00:00–24:00 dal backend; l'ultimo punto è il valore live.
+  // "Oggi": curva a campioni regolari (intervallo da Admin) nella finestra 06:00–20:00 dal backend; l'ultimo punto è il valore live.
   // Senza campioni (primo avvio, festivi) → retta chiusura precedente → adesso.
   const isIntraday = period === "today" && (intradayData?.points.length ?? 0) > 0;
   const chartSeries = (() => {

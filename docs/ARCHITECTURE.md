@@ -179,7 +179,7 @@ Dual role:
 Cache keys:
 - `price:{asset_id}` → `{ price, currency, exchange_rate, change_pct, updated_at }` (TTL: 5 min equities, 1 min crypto)
 - `settings:intraday_interval` → copy of the admin setting `intraday_interval_minutes` (DB `app_settings` is the source of truth)
-- `intraday:{YYYY-MM-DD}:{asset_id}` → hash `slot HH:MM → price EUR`, one sample per configured interval over the whole day 00:00–24:00 Europe/Rome (TTL 36 h, never persisted to PostgreSQL)
+- `intraday:{YYYY-MM-DD}:{asset_id}` → hash `slot HH:MM → price EUR`, fallback/crypto samples per configured interval (06:00–20:00 Europe/Rome, TTL 36 h); plus `intraday:bars:{day}:{asset_id}:{interval}` (Yahoo 5-min bars read on request, TTL ~4.5 min), `intraday:ticker:{asset_id}` / `intraday:noticker:{asset_id}` (resolved Yahoo ticker / no-intraday marker). Never persisted to PostgreSQL
 - `portfolio_performance:{user_id}` → cached performance response (TTL: 10 min)
 - `xray:{user_id}` → cached X-Ray response (TTL: 10 min)
 

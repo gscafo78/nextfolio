@@ -125,7 +125,7 @@ GET /portfolio/summary
 ```
 GET /portfolio/intraday?account_id=1
 ```
-Portfolio value every N minutes (admin setting, default 5; whole day 00:00–24:00 Europe/Rome; response includes `interval_minutes`) with current quantities: `{date, base_value_eur (previous close), points: [{time, value_eur, change_eur, change_pct}]}`. Samples live only in Redis (never in PostgreSQL); empty `points` outside the session or before the first sample.
+Portfolio value every N minutes (admin setting, default 5; window 06:00–20:00 Europe/Rome; 5-minute bars are read from Yahoo at request time with a short Redis cache, stored samples are the fallback; response includes `interval_minutes`) with current quantities: `{date, base_value_eur (previous close), points: [{time, value_eur, change_eur, change_pct}]}`. Samples live only in Redis (never in PostgreSQL); empty `points` outside the session or before the first sample.
 
 ### Performance History
 ```

@@ -11,14 +11,15 @@ def at(h, m, day=2):  # 2 dicembre 2026 = mercoledì
     return dt.datetime(2026, 12, day, h, m, tzinfo=TZ)
 
 
-def test_slots_cover_whole_day():
+def test_slots_cover_window_6_to_20():
     s = session_slots(15)
-    assert s[0] == "00:00" and s[-1] == "23:45" and len(s) == 96
+    assert s[0] == "06:00" and s[-1] == "20:00" and len(s) == 57
 
 
 @pytest.mark.parametrize("now,exp", [
     (at(9, 0), "09:00"), (at(9, 14), "09:00"), (at(9, 15), "09:15"), (at(17, 45), "17:45"),
-    (at(0, 3), "00:00"), (at(23, 59), "23:45"), (at(21, 20), "21:15"), (at(12, 0, day=5), "12:00"),  # sabato
+    (at(0, 3), None), (at(5, 59), None), (at(6, 0), "06:00"), (at(20, 0), "20:00"), (at(20, 1), None),
+    (at(12, 0, day=5), "12:00"),  # sabato
 ])
 def test_slot_for(now, exp):
     assert slot_for(now) == exp
@@ -49,8 +50,8 @@ def test_missing_prev_close_uses_current_for_base():
 
 
 @pytest.mark.parametrize("interval,count,now,exp", [
-    (5, 288, at(9, 12), "09:10"), (5, 288, at(17, 55), "17:55"),
-    (10, 144, at(9, 29), "09:20"), (30, 48, at(9, 59), "09:30"), (30, 48, at(23, 59), "23:30"),
+    (5, 169, at(9, 12), "09:10"), (5, 169, at(17, 55), "17:55"),
+    (10, 85, at(9, 29), "09:20"), (30, 29, at(9, 59), "09:30"), (30, 29, at(20, 0), "20:00"),
 ])
 def test_configurable_interval(interval, count, now, exp):
     assert len(session_slots(interval)) == count
@@ -66,6 +67,23 @@ def test_normalize_interval_and_series_with_5_min_slots():
     assert [p["time"] for p in pts["points"]] == ["09:00"] and pts["points"][0]["value_eur"] == 10
 
 
+def test_current_slot_after_close_and_before_open():
+    assert intr.current_slot(at(21, 30), 5) == "20:00" and intr.current_slot(at(5, 0), 5) is None
+    assert intr.current_slot(at(9, 12), 5) == "09:10"
+
+
+def test_bars_resampled_and_anchored_to_current_price():
+    import pandas as pd
+    idx = pd.DatetimeIndex([f"2026-12-02 {h}" for h in ("09:00", "09:05", "09:10", "09:15", "09:20")], tz=TZ)
+    idx = idx.append(pd.DatetimeIndex(["2026-12-01 09:00"], tz=TZ))          # giorno precedente: scartato
+    df = pd.DataFrame({"Close": [100.0, 101.0, 102.0, 103.0, float("nan"), 50.0]}, index=idx)
+    bars = intr._bars_from_df(df, dt.date(2026, 12, 2), 15)
+    assert bars == {"09:00": 102.0, "09:15": 103.0}                           # ultimo close di ogni slot da 15'
+    anchored = intr.anchor_bars(bars, 51.5)                                   # prezzo corrente = metà (altra valuta)
+    assert anchored["09:15"] == pytest.approx(51.5) and anchored["09:00"] == pytest.approx(51.0)
+    assert intr.anchor_bars(bars, None) == {} and intr.anchor_bars({}, 10) == {}
+
+
 def test_series_extends_to_current_slot_with_forward_fill():
     pts = build_series({1: 1}, {1: {"09:00": 10}}, {1: 10}, {1: 9}, upto_slot="09:30")
     assert [p["time"] for p in pts["points"]] == ["09:00", "09:15", "09:30"]
@@ -79,9 +97,9 @@ async def test_redis_roundtrip_ttl_and_overwrite():
         await intr.set_interval_cache(15)
         assert await intr.record_sample(aid, 12.5, at(9, 7)) is True
         assert await intr.record_sample(aid, 13.0, at(9, 12)) is True       # stesso slot: vince l'ultimo
-        assert await intr.record_sample(aid, 14.0, at(0, 20)) is True       # campiona tutta la giornata
+        assert await intr.record_sample(aid, 14.0, at(5, 50)) is False      # fuori finestra 06–20
         got = await intr.get_samples([aid], dt.date(2026, 12, 2))
-        assert got[aid] == {"09:00": 13.0, "00:15": 14.0}
+        assert got[aid] == {"09:00": 13.0}
         r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
         await r.delete("settings:intraday_interval")
         ttl = await r.ttl(f"intraday:2026-12-02:{aid}")

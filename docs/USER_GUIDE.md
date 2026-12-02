@@ -196,7 +196,7 @@ The Dashboard is the home screen. It shows the current state of your portfolio.
 
 ### Period Selector
 
-With **Today**, the Dashboard chart plots the portfolio value every few minutes (5 by default; an administrator can set 5, 10, 15 or 30 in Admin → "Today chart sampling") over the whole day (00:00–24:00), against the previous close. These samples are kept only temporarily and are not stored in the database; the curve fills in during the day (on holidays, or before the first sample, a straight line previous close → now is shown).
+With **Today**, the Dashboard chart plots the portfolio value every few minutes (5 by default; an administrator can set 5, 10, 15 or 30 in Admin → "Today chart sampling") between 06:00 and 20:00, against the previous close. The 5-minute data is read from the market data source each time the page loads (short shared cache) and is not stored in the database; instruments without intraday data (e.g. BTP) stay flat. The curve fills in during the day (on holidays, or before the first sample, a straight line previous close → now is shown).
 
 The global period selector (top right) filters the Performance card and the P&L chart. Available periods: 1W, 1M, 3M, 6M, 1Y, YTD, Max.
 
