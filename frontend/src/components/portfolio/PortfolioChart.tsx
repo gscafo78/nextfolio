@@ -138,11 +138,11 @@ export function PortfolioChart({ series, isLoading, header, height = 220, intrad
           />
 
           <YAxis
-            tickFormatter={(v) => `${v > 0 ? "+" : ""}${v.toFixed(0)} %`}
+            tickFormatter={(v) => `${v > 0 ? "+" : ""}${v.toFixed(2)} %`}
             tick={{ fontSize: 10, fill: "#d1d5db" }}
             tickLine={false}
             axisLine={false}
-            width={52}
+            width={66}
             orientation="right"
           />
 

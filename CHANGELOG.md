@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.17.3] — 2026-12-02
+### Changed
+- Grafico della Dashboard: le percentuali sull'asse delle ordinate hanno ora due cifre decimali (es. `+1.25 %`) invece del solo intero
+
+---
+
 ## [1.17.2] — 2026-12-02
 ### Fixed
 - **Dashboard → posizioni, periodo «Max» (e periodi con acquisti/vendite)**: il P&L per titolo ora parte dalla **data di acquisto** e non dal primo prezzo disponibile. Per ogni titolo vale `valore finale − valore iniziale − acquisti + vendite + proventi` (cedole, dividendi, interessi inclusi), con % sul capitale impiegato; per un titolo comprato durante il periodo non si usano i prezzi precedenti all'acquisto. Prima «Max» mostrava solo la plusvalenza non realizzata (senza proventi né vendite parziali) e gli altri periodi applicavano il prezzo di inizio periodo alla quantità attuale anche ai titoli comprati dopo
