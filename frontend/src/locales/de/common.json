@@ -762,10 +762,7 @@
     "noUsers": "Keine Benutzer gefunden.",
     "deleteUserConfirm": "Benutzer {{email}} löschen?",
     "publicRegistration": "Öffentliche Registrierung",
-    "publicRegistrationDesc": "Ermöglicht jedem, über die Registrierungsseite ein Konto zu erstellen.",
-    "intradayInterval": "Auflösung des „Heute“-Diagramms",
-    "intradayIntervalDesc": "Minuten pro Punkt des Intraday-Diagramms im Dashboard (Fenster 06:00–20:00). Die 5-Minuten-Daten werden beim Laden der Seite gelesen und nicht gespeichert.",
-    "minutes": "Minuten"
+    "publicRegistrationDesc": "Ermöglicht jedem, über die Registrierungsseite ein Konto zu erstellen."
   },
   "holdingDetail": {
     "overview": "Übersicht",

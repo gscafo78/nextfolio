@@ -762,10 +762,7 @@
     "noUsers": "No users found.",
     "deleteUserConfirm": "Delete user {{email}}?",
     "publicRegistration": "Public registration",
-    "publicRegistrationDesc": "Allow anyone to create an account via the registration page.",
-    "intradayInterval": "\"Today\" chart resolution",
-    "intradayIntervalDesc": "Minutes per point of the Dashboard intraday chart (06:00–20:00 window). The 5-minute data is read when the page loads and is not stored.",
-    "minutes": "minutes"
+    "publicRegistrationDesc": "Allow anyone to create an account via the registration page."
   },
   "holdingDetail": {
     "overview": "Overview",

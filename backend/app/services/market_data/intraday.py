@@ -21,11 +21,7 @@ logger = logging.getLogger(__name__)
 TZ = ZoneInfo("Europe/Rome")
 SESSION_OPEN = dt.time(6, 0)      # finestra del grafico «Oggi»: 06:00 → 20:00 (Europe/Rome)
 SESSION_CLOSE = dt.time(20, 0)
-SLOT_MINUTES = 15               # default storico; l'intervallo reale è configurabile (vedi sotto)
-ALLOWED_INTERVALS = (5, 10, 15, 30)
-DEFAULT_INTERVAL = 5
-SETTING_KEY = "intraday_interval_minutes"
-_REDIS_INTERVAL_KEY = "settings:intraday_interval"
+INTERVAL = 5                    # minuti per punto del grafico «Oggi» (barre Yahoo a 5 minuti)
 SAMPLE_TTL = 36 * 3600          # la chiave è per giorno: scade da sola entro la mattina dopo
 
 
@@ -37,40 +33,7 @@ def _key(day: dt.date, asset_id: int) -> str:
     return f"intraday:{day.isoformat()}:{asset_id}"
 
 
-def normalize_interval(value) -> int:
-    try:
-        v = int(value)
-    except (TypeError, ValueError):
-        return DEFAULT_INTERVAL
-    return v if v in ALLOWED_INTERVALS else DEFAULT_INTERVAL
-
-
-async def get_interval() -> int:
-    """Intervallo di campionamento in minuti (copia in Redis dell'impostazione admin)."""
-    try:
-        async with _redis() as r:
-            return normalize_interval(await r.get(_REDIS_INTERVAL_KEY))
-    except Exception:
-        return DEFAULT_INTERVAL
-
-
-async def set_interval_cache(minutes: int) -> None:
-    async with _redis() as r:
-        await r.set(_REDIS_INTERVAL_KEY, str(normalize_interval(minutes)))
-
-
-async def get_interval_db(db) -> int:
-    """Legge l'impostazione admin dal DB e riallinea la copia in Redis."""
-    from app.services.app_settings import get_setting
-    minutes = normalize_interval(await get_setting(db, SETTING_KEY, str(DEFAULT_INTERVAL)))
-    try:
-        await set_interval_cache(minutes)
-    except Exception:
-        pass
-    return minutes
-
-
-def session_slots(interval: int = SLOT_MINUTES) -> list[str]:
+def session_slots(interval: int = INTERVAL) -> list[str]:
     """Slot "HH:MM" da 06:00 a 20:00 ogni ``interval`` minuti."""
     out, cur = [], dt.datetime.combine(dt.date(2000, 1, 1), SESSION_OPEN)
     end = dt.datetime.combine(dt.date(2000, 1, 1), SESSION_CLOSE)
@@ -80,7 +43,7 @@ def session_slots(interval: int = SLOT_MINUTES) -> list[str]:
     return out
 
 
-def slot_for(now: dt.datetime, interval: int = SLOT_MINUTES) -> str | None:
+def slot_for(now: dt.datetime, interval: int = INTERVAL) -> str | None:
     """Slot di ``now`` (arrotondato per difetto all'intervallo); None fuori dalla finestra 06:00–20:00."""
     local = now.astimezone(TZ) if now.tzinfo else now.replace(tzinfo=TZ)
     t = local.time()
@@ -111,7 +74,7 @@ async def record_sample(asset_id: int, price_eur: float | None, now: dt.datetime
     if price_eur is None:
         return False
     now = now or dt.datetime.now(TZ)
-    slot = slot_for(now, await get_interval())
+    slot = slot_for(now)
     if slot is None:
         return False
     try:
@@ -149,7 +112,7 @@ def build_series(
     current_eur: dict[int, float],
     prev_close_eur: dict[int, float],
     upto_slot: str | None = None,
-    interval: int = SLOT_MINUTES,
+    interval: int = INTERVAL,
 ) -> dict:
     """
     Valore del portafoglio per slot.

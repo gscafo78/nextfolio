@@ -489,7 +489,7 @@ async def get_intraday(
             current[aid] = data["price"] * fx
             if data.get("prev_close") is not None:
                 prev[aid] = data["prev_close"] * fx
-    interval = await intr.get_interval_db(db)
+    interval = intr.INTERVAL
     samples = await intr.get_samples(ids, day)               # campioni salvati (fallback, crypto)
     assets = list((await db.execute(select(Asset).where(Asset.id.in_(ids)))).scalars())
     bars = await intr.get_day_bars(assets, current, day, interval)    # barre Yahoo lette ora (cache 4,5 min)

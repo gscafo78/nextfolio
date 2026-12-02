@@ -142,9 +142,7 @@ class ResendVerificationRequest(BaseModel):
 
 class AppSettingsOut(BaseModel):
     allow_public_registration: bool
-    intraday_interval_minutes: int | None = None   # solo nelle impostazioni admin
 
 
 class AppSettingsUpdate(BaseModel):
-    allow_public_registration: bool | None = None
-    intraday_interval_minutes: int | None = None   # 5, 10, 15 o 30
+    allow_public_registration: bool

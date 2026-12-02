@@ -762,10 +762,7 @@
     "noUsers": "Aucun utilisateur trouvé.",
     "deleteUserConfirm": "Supprimer l'utilisateur {{email}} ?",
     "publicRegistration": "Inscription publique",
-    "publicRegistrationDesc": "Permet à tout le monde de créer un compte via la page d'inscription.",
-    "intradayInterval": "Résolution du graphique « Aujourd'hui »",
-    "intradayIntervalDesc": "Minutes par point du graphique intraday du tableau de bord (fenêtre 06:00–20:00). Les données à 5 minutes sont lues au chargement de la page et ne sont pas enregistrées.",
-    "minutes": "minutes"
+    "publicRegistrationDesc": "Permet à tout le monde de créer un compte via la page d'inscription."
   },
   "holdingDetail": {
     "overview": "Aperçu",

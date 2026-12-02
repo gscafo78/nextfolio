@@ -762,10 +762,7 @@
     "noUsers": "Nessun utente trovato.",
     "deleteUserConfirm": "Eliminare l'utente {{email}}?",
     "publicRegistration": "Registrazione pubblica",
-    "publicRegistrationDesc": "Permette a chiunque di creare un account tramite la pagina di registrazione.",
-    "intradayInterval": "Risoluzione del grafico «Oggi»",
-    "intradayIntervalDesc": "Ogni quanti minuti è un punto del grafico intraday della Dashboard (finestra 06:00–20:00). I dati a 5 minuti sono letti al caricamento della pagina e non vengono salvati.",
-    "minutes": "minuti"
+    "publicRegistrationDesc": "Permette a chiunque di creare un account tramite la pagina di registrazione."
   },
   "holdingDetail": {
     "overview": "Overview",

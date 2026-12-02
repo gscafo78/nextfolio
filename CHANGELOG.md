@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.19.1] — 2026-12-02
+### Removed
+- Impostazione admin «Risoluzione del grafico Oggi» (introdotta in 1.18.0): con le barre lette alla richiesta non serve più. La risoluzione è fissa a 5 minuti; `GET/PATCH /admin/settings` tornano a gestire solo `allow_public_registration`. La chiave `intraday_interval_minutes` eventualmente presente in `app_settings` è ignorata
+
+---
+
 ## [1.19.0] — 2026-12-02
 ### Changed
 - **Grafico «Oggi» letto alla richiesta invece di campionato di continuo**: a ogni caricamento della Dashboard il backend legge da Yahoo le **barre a 5 minuti di oggi** dei titoli (in parallelo, cache Redis condivisa di ~4,5 min, ticker funzionante ricordato), le ancora al prezzo EUR corrente dell'app (Yahoo dà la forma della giornata, l'ultimo punto coincide col prezzo reale) e ricostruisce la curva. Dove Yahoo non ha dati intraday (es. BTP) si usano i campioni salvati e, in mancanza, il prezzo resta piatto. **Il job dei prezzi torna a ogni 15 minuti** (nessun campionamento a 5 minuti: meno chiamate a Yahoo/Borsa Italiana)

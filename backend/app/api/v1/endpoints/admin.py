@@ -54,11 +54,7 @@ async def get_settings(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_superadmin),
 ):
-    from app.services.market_data.intraday import get_interval_db
-    return AppSettingsOut(
-        allow_public_registration=await is_public_registration_allowed(db),
-        intraday_interval_minutes=await get_interval_db(db),
-    )
+    return AppSettingsOut(allow_public_registration=await is_public_registration_allowed(db))
 
 
 @router.patch("/settings", response_model=AppSettingsOut)
@@ -67,20 +63,8 @@ async def update_settings_endpoint(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(require_superadmin),
 ):
-    from fastapi import HTTPException
-    from app.services.app_settings import set_setting
-    from app.services.market_data import intraday as intr
-    if body.intraday_interval_minutes is not None:
-        if body.intraday_interval_minutes not in intr.ALLOWED_INTERVALS:
-            raise HTTPException(422, f"intraday_interval_minutes deve essere uno di {list(intr.ALLOWED_INTERVALS)}")
-        await set_setting(db, intr.SETTING_KEY, str(body.intraday_interval_minutes))
-        await intr.set_interval_cache(body.intraday_interval_minutes)
-    if body.allow_public_registration is not None:
-        await set_public_registration(db, body.allow_public_registration)
-    return AppSettingsOut(
-        allow_public_registration=await is_public_registration_allowed(db),
-        intraday_interval_minutes=await intr.get_interval_db(db),
-    )
+    await set_public_registration(db, body.allow_public_registration)
+    return AppSettingsOut(allow_public_registration=body.allow_public_registration)
 
 
 @router.get("/users", response_model=list[UserAdminOut])

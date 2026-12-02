@@ -22,13 +22,13 @@ def test_slots_cover_window_6_to_20():
     (at(12, 0, day=5), "12:00"),  # sabato
 ])
 def test_slot_for(now, exp):
-    assert slot_for(now) == exp
+    assert slot_for(now, 15) == exp
 
 
 def test_series_forward_fill_and_base():
     q = {1: 10, 2: 5}
     samples = {1: {"09:00": 101, "09:30": 103}, 2: {"09:15": 21}}
-    pts = build_series(q, samples, {1: 103, 2: 21}, {1: 100, 2: 20})
+    pts = build_series(q, samples, {1: 103, 2: 21}, {1: 100, 2: 20}, interval=15)
     assert pts["base_value_eur"] == 10 * 100 + 5 * 20
     by = {p["time"]: p["value_eur"] for p in pts["points"]}
     assert list(by) == ["09:00", "09:15", "09:30"]
@@ -39,13 +39,13 @@ def test_series_forward_fill_and_base():
 
 
 def test_never_sampled_asset_is_constant_and_no_samples_gives_no_points():
-    assert build_series({1: 2}, {}, {1: 50}, {1: 49})["points"] == []
-    pts = build_series({1: 2, 3: 1}, {1: {"09:00": 51}}, {1: 51, 3: 80}, {1: 49, 3: 79})
+    assert build_series({1: 2}, {}, {1: 50}, {1: 49}, interval=15)["points"] == []
+    pts = build_series({1: 2, 3: 1}, {1: {"09:00": 51}}, {1: 51, 3: 80}, {1: 49, 3: 79}, interval=15)
     assert pts["points"][0]["value_eur"] == 2 * 51 + 80          # bond mai campionato: prezzo corrente
 
 
 def test_missing_prev_close_uses_current_for_base():
-    pts = build_series({1: 1}, {1: {"09:00": 11}}, {1: 11}, {})
+    pts = build_series({1: 1}, {1: {"09:00": 11}}, {1: 11}, {}, interval=15)
     assert pts["base_value_eur"] == 11 and pts["points"][0]["change_pct"] == 0.0
 
 
@@ -58,8 +58,7 @@ def test_configurable_interval(interval, count, now, exp):
     assert slot_for(now, interval) == exp
 
 
-def test_normalize_interval_and_series_with_5_min_slots():
-    assert [intr.normalize_interval(v) for v in (5, "10", 7, None, "x", 60)] == [5, 10, 5, 5, 5, 5]
+def test_series_with_5_min_slots():
     pts = build_series({1: 1}, {1: {"09:00": 10, "09:05": 11, "09:10": 12}}, {1: 12}, {1: 10}, interval=5)
     assert [p["time"] for p in pts["points"]] == ["09:00", "09:05", "09:10"]
     # intervallo cambiato a metà giornata: campione a slot non più in griglia → non si perde
@@ -85,7 +84,7 @@ def test_bars_resampled_and_anchored_to_current_price():
 
 
 def test_series_extends_to_current_slot_with_forward_fill():
-    pts = build_series({1: 1}, {1: {"09:00": 10}}, {1: 10}, {1: 9}, upto_slot="09:30")
+    pts = build_series({1: 1}, {1: {"09:00": 10}}, {1: 10}, {1: 9}, upto_slot="09:30", interval=15)
     assert [p["time"] for p in pts["points"]] == ["09:00", "09:15", "09:30"]
 
 
@@ -94,14 +93,12 @@ async def test_redis_roundtrip_ttl_and_overwrite():
     from app.core.config import settings
     aid = 987654
     try:
-        await intr.set_interval_cache(15)
         assert await intr.record_sample(aid, 12.5, at(9, 7)) is True
-        assert await intr.record_sample(aid, 13.0, at(9, 12)) is True       # stesso slot: vince l'ultimo
+        assert await intr.record_sample(aid, 13.0, at(9, 8)) is True       # stesso slot: vince l'ultimo
         assert await intr.record_sample(aid, 14.0, at(5, 50)) is False      # fuori finestra 06–20
         got = await intr.get_samples([aid], dt.date(2026, 12, 2))
-        assert got[aid] == {"09:00": 13.0}
+        assert got[aid] == {"09:05": 13.0}
         r = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
-        await r.delete("settings:intraday_interval")
         ttl = await r.ttl(f"intraday:2026-12-02:{aid}")
         await r.delete(f"intraday:2026-12-02:{aid}")
         await r.aclose()

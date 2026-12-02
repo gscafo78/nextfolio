@@ -233,7 +233,7 @@ function RegistrationToggleSection() {
   });
 
   const mutation = useMutation({
-    mutationFn: (val: boolean) => adminService.updateAppSettings({ allow_public_registration: val }),
+    mutationFn: (val: boolean) => adminService.updateAppSettings(val),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-app-settings"] }),
   });
 
@@ -261,39 +261,6 @@ function RegistrationToggleSection() {
           }`}
         />
       </button>
-    </div>
-  );
-}
-
-function IntradaySamplingSection() {
-  const { t } = useTranslation();
-  const qc = useQueryClient();
-  const { data, isLoading } = useQuery({
-    queryKey: ["admin-app-settings"],
-    queryFn: adminService.getAppSettings,
-  });
-  const mutation = useMutation({
-    mutationFn: (minutes: number) => adminService.updateAppSettings({ intraday_interval_minutes: minutes }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-app-settings"] }),
-  });
-  const current = data?.intraday_interval_minutes ?? 5;
-
-  return (
-    <div className="mt-4 bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-4 flex items-center justify-between gap-4">
-      <div>
-        <p className="text-sm font-semibold text-gray-900">{t("admin.intradayInterval")}</p>
-        <p className="text-xs text-gray-400 mt-0.5">{t("admin.intradayIntervalDesc")}</p>
-      </div>
-      <select
-        value={current}
-        disabled={isLoading || mutation.isPending}
-        onChange={(e) => mutation.mutate(Number(e.target.value))}
-        className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white disabled:opacity-50"
-      >
-        {[5, 10, 15, 30].map((m) => (
-          <option key={m} value={m}>{m} {t("admin.minutes")}</option>
-        ))}
-      </select>
     </div>
   );
 }
@@ -620,7 +587,6 @@ export function Admin() {
       </div>
 
       <RegistrationToggleSection />
-      <IntradaySamplingSection />
       <AuditLogSection />
 
       {editing && <EditModal user={editing} onClose={() => setEditing(null)} />}

@@ -43,11 +43,6 @@ export interface EmailConfigOut {
   emails_from: string;
 }
 
-export interface AppSettings {
-  allow_public_registration: boolean;
-  intraday_interval_minutes: number | null;
-}
-
 export const adminService = {
   async listUsers(): Promise<UserAdminOut[]> {
     const { data } = await api.get<UserAdminOut[]>("/admin/users");
@@ -92,12 +87,12 @@ export const adminService = {
   },
 
   // ── App settings ──────────────────────────────────────────────────────────
-  async getAppSettings(): Promise<AppSettings> {
-    const { data } = await api.get<AppSettings>("/admin/settings");
+  async getAppSettings(): Promise<{ allow_public_registration: boolean }> {
+    const { data } = await api.get<{ allow_public_registration: boolean }>("/admin/settings");
     return data;
   },
 
-  async updateAppSettings(fields: Partial<AppSettings>): Promise<void> {
-    await api.patch("/admin/settings", fields);
+  async updateAppSettings(allow_public_registration: boolean): Promise<void> {
+    await api.patch("/admin/settings", { allow_public_registration });
   },
 };
