@@ -98,6 +98,7 @@ from app.services.portfolio.performance import get_portfolio_performance
 from app.services.portfolio.risk import compute_risk_metrics
 from app.services.portfolio.classification import build_asset_info
 from app.services.cash import latest_balances, total_cash_eur
+from app.services.portfolio.period_pnl import position_period_pnl
 from app.services.portfolio.positions import calculate_positions, realized_and_income
 from app.services.portfolio.xirr import xirr as compute_xirr
 from app.services.transaction import get_transactions
@@ -306,6 +307,10 @@ async def get_dashboard(
     if period_start is not None and period != "today":
         start_prices = await _period_start_prices(db, list(positions.keys()), period_start)
 
+    tx_by_asset: dict[int, list] = {}
+    for tx in transactions:
+        tx_by_asset.setdefault(tx.asset_id, []).append(tx)
+
     # ── Positions ─────────────────────────────────────────────────────────────
     positions_out: list[PositionOut] = []
     for aid, pos in positions.items():
@@ -332,16 +337,18 @@ async def get_dashboard(
             # Variazione giornaliera in EUR
             period_pnl_eur = round(value_eur * (change_pct / 100) / (1 + change_pct / 100), 2)
             period_pnl_pct = round(change_pct, 2)
-        elif value_eur is not None and aid in start_prices and start_prices[aid] > 0:
-            start_value = pos.quantity * start_prices[aid] * fx
-            period_pnl_eur = round(value_eur - start_value, 2)
-            period_pnl_pct = round((value_eur - start_value) / start_value * 100, 2)
-        elif unrealized is not None:
-            # Fallback: periodo "max" (nessun start_price cercato) oppure asset
-            # acquistato durante il periodo (nessun prezzo in price_history prima
-            # della data di inizio) → P&L del periodo = P&L non realizzato totale
-            period_pnl_eur = round(unrealized, 2)
-            period_pnl_pct = round(unrealized_pct, 2) if unrealized_pct is not None else None
+        elif value_eur is not None and period != "today":
+            # Dalla chiusura di inizio periodo o, se successiva, dalla data di acquisto ("max" incluso)
+            res = position_period_pnl(
+                tx_by_asset.get(aid, []), value_eur, period_start,
+                (start_prices.get(aid) or 0) * fx or None,
+            )
+            if res is not None:
+                period_pnl_eur = round(res[0], 2)
+                period_pnl_pct = round(res[1], 2) if res[1] is not None else None
+            elif unrealized is not None:
+                period_pnl_eur = round(unrealized, 2)
+                period_pnl_pct = round(unrealized_pct, 2) if unrealized_pct is not None else None
 
         positions_out.append(PositionOut(
             asset_id=asset.id,

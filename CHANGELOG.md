@@ -5,6 +5,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.17.2] — 2026-12-02
+### Fixed
+- **Dashboard → posizioni, periodo «Max» (e periodi con acquisti/vendite)**: il P&L per titolo ora parte dalla **data di acquisto** e non dal primo prezzo disponibile. Per ogni titolo vale `valore finale − valore iniziale − acquisti + vendite + proventi` (cedole, dividendi, interessi inclusi), con % sul capitale impiegato; per un titolo comprato durante il periodo non si usano i prezzi precedenti all'acquisto. Prima «Max» mostrava solo la plusvalenza non realizzata (senza proventi né vendite parziali) e gli altri periodi applicavano il prezzo di inizio periodo alla quantità attuale anche ai titoli comprati dopo
+- Modulo `services/portfolio/period_pnl.py` con test
+
+---
+
 ## [1.17.1] — 2026-12-02
 ### Fixed
 - **Grafici Settimana/Mese (e periodi brevi) poco leggibili**: la serie partiva dal primo giorno già chiuso (senza punto iniziale a 0 %) e non includeva la giornata corrente, quindi il mese in corso poteva avere un solo punto; l'asse X mostrava solo l'anno. Ora il grafico parte dal valore di apertura (0 %), aggiunge il giorno corrente con i prezzi live e mostra le date («2 dic») sull'asse; il P&L del periodo include anche il primo giorno
