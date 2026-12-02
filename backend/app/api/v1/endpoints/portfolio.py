@@ -469,7 +469,7 @@ async def get_intraday(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Valore del portafoglio a intervalli regolari (impostazione admin) di oggi (finestra 06:00–20:00).
+    """Valore del portafoglio a intervalli di 5 minuti di oggi (finestra 06:00–20:00).
     Barre a 5 minuti lette da Yahoo alla richiesta (cache Redis breve) + campioni salvati come
     fallback; mai su PostgreSQL."""
     from app.services.market_data import intraday as intr
@@ -482,6 +482,15 @@ async def get_intraday(
         return IntradayOut(date=day, base_value_eur=0.0, points=[])
     ids = list(positions.keys())
     cached = await get_cached_prices_bulk(ids)
+    assets = list((await db.execute(select(Asset).where(Asset.id.in_(ids)))).scalars())
+    # Prezzi scaduti dalla cache (il job gira ogni 15 min): rilettura live solo per i mancanti
+    missing = [a for a, d in zip(ids, cached) if d is None]
+    if missing:
+        by_id = {a.id: a for a in assets}
+        fresh = await asyncio.gather(*[asyncio.wait_for(refresh_asset_price(db, by_id[m]), 10) for m in missing if m in by_id],
+                                     return_exceptions=True)
+        refreshed = {m: r for m, r in zip([m for m in missing if m in by_id], fresh) if isinstance(r, dict)}
+        cached = [d if d is not None else refreshed.get(a) for a, d in zip(ids, cached)]
     current, prev = {}, {}
     for aid, data in zip(ids, cached):
         if data and data.get("price") is not None:
@@ -491,7 +500,6 @@ async def get_intraday(
                 prev[aid] = data["prev_close"] * fx
     interval = intr.INTERVAL
     samples = await intr.get_samples(ids, day)               # campioni salvati (fallback, crypto)
-    assets = list((await db.execute(select(Asset).where(Asset.id.in_(ids)))).scalars())
     bars = await intr.get_day_bars(assets, current, day, interval)    # barre Yahoo lette ora (cache 4,5 min)
     for aid, b in bars.items():
         samples[aid] = {**samples.get(aid, {}), **b}

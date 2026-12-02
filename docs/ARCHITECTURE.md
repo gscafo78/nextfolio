@@ -177,8 +177,8 @@ Dual role:
 2. **Celery broker + result backend** — Task queue for async price fetching and alert checking
 
 Cache keys:
-- `price:{asset_id}` → `{ price, currency, exchange_rate, change_pct, updated_at }` (TTL: 5 min equities, 1 min crypto)
-- `intraday:{YYYY-MM-DD}:{asset_id}` → hash `slot HH:MM → price EUR`, fallback/crypto samples per configured interval (06:00–20:00 Europe/Rome, TTL 36 h); plus `intraday:bars:{day}:{asset_id}:{interval}` (Yahoo 5-min bars read on request, TTL ~4.5 min), `intraday:ticker:{asset_id}` / `intraday:noticker:{asset_id}` (resolved Yahoo ticker / no-intraday marker). Never persisted to PostgreSQL
+- `price:{asset_id}` → `{ price, currency, exchange_rate, change_pct, updated_at }` (TTL: 20 min equities during market hours / 4 h otherwise, 1 min crypto)
+- `intraday:{YYYY-MM-DD}:{asset_id}` → hash `slot HH:MM → price EUR`, fallback/crypto samples every 5 minutes (06:00–20:00 Europe/Rome, TTL 36 h); plus `intraday:bars:{day}:{asset_id}:{interval}` (Yahoo 5-min bars read on request, TTL ~4.5 min), `intraday:ticker:{asset_id}` / `intraday:noticker:{asset_id}` (resolved Yahoo ticker / no-intraday marker). Never persisted to PostgreSQL
 - `portfolio_performance:{user_id}` → cached performance response (TTL: 10 min)
 - `xray:{user_id}` → cached X-Ray response (TTL: 10 min)
 

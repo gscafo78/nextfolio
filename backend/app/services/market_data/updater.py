@@ -31,14 +31,14 @@ from app.services.market_data.yahoo import resolve_ticker_by_isin, _is_isin, _is
 
 logger = logging.getLogger(__name__)
 
-_CACHE_TTL_STOCK = 5 * 60        # 5 min during market hours
+_CACHE_TTL_STOCK = 20 * 60       # in orario di borsa: più del periodo del job (15 min), così la cache non scade fra due giri
 _CACHE_TTL_STOCK_EOD = 4 * 3600  # 4 h after market close / weekends
 _CACHE_TTL_CRYPTO = 60           # 1 min (crypto always live)
 _CACHE_TTL_FX = 4 * 3600         # tassi ECB via Frankfurter, aggiornati 1 volta al giorno
 
 
 def _stock_ttl() -> int:
-    """5 min during Borsa Italiana trading hours, 4 h otherwise."""
+    """20 min during Borsa Italiana trading hours (job ogni 15 min), 4 h otherwise."""
     now = _dt.datetime.now(_dt.timezone.utc).astimezone(
         _dt.timezone(_dt.timedelta(hours=2))  # CET/CEST approx
     )

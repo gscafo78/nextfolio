@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.19.2] — 2026-12-02
+### Fixed
+- **Grafico «Oggi» vuoto/sbagliato quando la cache prezzi era scaduta**: la cache durava 5 minuti ma il job gira ogni 15, quindi per 2/3 del tempo mancavano prezzo corrente e chiusura precedente (base 0, nessuna barra Yahoo). Ora la cache prezzi in orario di borsa dura 20 minuti e, se un titolo manca comunque, l'endpoint rilegge il prezzo live solo per quello
+
+---
+
 ## [1.19.1] — 2026-12-02
 ### Removed
 - Impostazione admin «Risoluzione del grafico Oggi» (introdotta in 1.18.0): con le barre lette alla richiesta non serve più. La risoluzione è fissa a 5 minuti; `GET/PATCH /admin/settings` tornano a gestire solo `allow_public_registration`. La chiave `intraday_interval_minutes` eventualmente presente in `app_settings` è ignorata
