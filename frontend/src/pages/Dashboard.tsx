@@ -203,7 +203,32 @@ export function Dashboard() {
     : null;
 
   // Period performance — TWRR; for "oggi" fall back to daily change (TWRR needs ≥2 points)
-  const perfSeries = perfData?.series ?? [];
+  // La serie del backend parte dal primo giorno chiuso e non contiene oggi (prezzi EOD alle 18:30):
+  // si aggiungono il punto di partenza (0 %, valore di apertura) e il giorno corrente live.
+  const perfSeries = (() => {
+    const base = perfData?.series ?? [];
+    if (period === "today" || base.length === 0) return base;
+    const out = [...base];
+    const first = base[0];
+    const startValue = perfData?.start_value_eur ?? 0;
+    if (startValue > 0) {
+      const d = new Date(`${first.date}T00:00:00`);
+      d.setDate(d.getDate() - 1);
+      const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      out.unshift({ date: iso, value_eur: startValue, invested_eur: startValue, pnl_eur: 0, twrr_pct: 0 });
+    }
+    const last = base[base.length - 1];
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    if (hasPrices && last.date < todayIso && now.getDay() >= 1 && now.getDay() <= 5) {
+      out.push({
+        date: todayIso, value_eur: totalValue, invested_eur: last.invested_eur,
+        pnl_eur: last.pnl_eur + dailyChange,
+        twrr_pct: ((1 + last.twrr_pct / 100) * (1 + (dailyChangePct ?? 0) / 100) - 1) * 100,
+      });
+    }
+    return out;
+  })();
   const pnlAtStart = perfSeries[0]?.pnl_eur ?? 0;
   const lastPerfPt = perfSeries[perfSeries.length - 1];
 

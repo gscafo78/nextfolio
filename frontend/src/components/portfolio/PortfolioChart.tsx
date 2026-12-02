@@ -47,12 +47,23 @@ export function PortfolioChart({ series, isLoading, header, height = 220, intrad
     t: intraday ? minutesOf(pt.date) : 0,
   }));
 
-  const yearTicks = chartData
-    .filter((pt, i) =>
-      i === 0 ||
-      new Date(pt.date).getFullYear() !== new Date(chartData[i - 1].date).getFullYear()
-    )
-    .map((pt) => pt.date);
+  // Asse X: serie lunghe → un tick per anno; serie brevi (settimana, mese, …) → date "g mmm"
+  const spanDays = chartData.length > 1
+    ? (new Date(chartData[chartData.length - 1].date).getTime() - new Date(chartData[0].date).getTime()) / 86400000
+    : 0;
+  const shortSpan = !intraday && spanDays <= 400;
+  const yearTicks = shortSpan
+    ? (() => {
+        const n = Math.min(chartData.length, 6);
+        const idx = new Set(Array.from({ length: n }, (_, k) => Math.round((k * (chartData.length - 1)) / Math.max(n - 1, 1))));
+        return chartData.filter((_, i) => idx.has(i)).map((pt) => pt.date);
+      })()
+    : chartData
+        .filter((pt, i) =>
+          i === 0 ||
+          new Date(pt.date).getFullYear() !== new Date(chartData[i - 1].date).getFullYear()
+        )
+        .map((pt) => pt.date);
 
   const lastPct = chartData[chartData.length - 1]?.pct ?? 0;
   const isPositive = lastPct >= 0;
@@ -117,7 +128,10 @@ export function PortfolioChart({ series, isLoading, header, height = 220, intrad
             dataKey={intraday ? "t" : "date"}
             {...(intraday ? { type: "number" as const, domain: [540, 1050] as [number, number] } : {})}
             ticks={intraday ? [540, 600, 660, 720, 780, 840, 900, 960, 1020] : yearTicks}
-            tickFormatter={(d) => (intraday ? hhmm(Number(d)) : new Date(d).getFullYear().toString())}
+            tickFormatter={(d) =>
+              intraday ? hhmm(Number(d))
+              : shortSpan ? format(new Date(d), "d MMM", { locale: dfLocale })
+              : new Date(d).getFullYear().toString()}
             tick={{ fontSize: 10, fill: "#94a3b8" }}
             tickLine={false}
             axisLine={false}

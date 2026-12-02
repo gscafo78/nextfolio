@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.17.1] — 2026-12-02
+### Fixed
+- **Grafici Settimana/Mese (e periodi brevi) poco leggibili**: la serie partiva dal primo giorno già chiuso (senza punto iniziale a 0 %) e non includeva la giornata corrente, quindi il mese in corso poteva avere un solo punto; l'asse X mostrava solo l'anno. Ora il grafico parte dal valore di apertura (0 %), aggiunge il giorno corrente con i prezzi live e mostra le date («2 dic») sull'asse; il P&L del periodo include anche il primo giorno
+
+---
+
 ## [1.17.0] — 2026-12-02
 ### Added
 - **Grafico intraday per «Oggi» nella Dashboard**: invece della retta ieri→adesso, la curva mostra il valore del portafoglio **ogni 15 minuti dalle 09:00 alle 17:30** (sessione di Borsa Italiana), con asse orario fisso e ultimo punto allineato ai prezzi live
