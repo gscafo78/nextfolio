@@ -5,6 +5,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.23.0] — 2026-12-04
+### Added
+- **Dashboard → posizioni: colonna Tipo** (ETF, Obbligazione, Azione, …) nelle posizioni aperte e chiuse, anche nell'elenco mobile
+- **Tutte le colonne ordinabili** cliccando l'intestazione (secondo clic inverte): tipo, nome, prima/ultima attività, quantità, valore, allocazione, variazione, performance, investito, incassato, P&L. Su mobile selettore «Ordina per» con verso crescente/decrescente. A parità di valore l'ordine è alfabetico; i valori mancanti vanno in fondo. L'ordinamento scelto è ricordato nel browser
+### Changed
+- Ordinamento predefinito delle posizioni: **per tipo e poi alfabetico** (prima era per allocazione)
+
+---
+
 ## [1.22.0] — 2026-12-04
 ### Added
 - **Dati online alla creazione di un nuovo titolo**: aprendo «Crea nuovo asset…» Nextfolio cerca subito il titolo online — **Borsa Italiana** per ISIN italiani e obbligazioni (nome, mercato MOT/EuroTLX, valuta; Yahoo non conosce la maggior parte dei BTP) e **Yahoo Finance** per ISIN, ticker o nome (tipo, borsa, valuta) — e propone le quotazioni trovate, con **Milano per prima** anche quando Yahoo restituisce solo Londra o Francoforte (es. `EIMI.L` → `EIMI.MI`). Il primo risultato precompila ISIN, simbolo, nome, tipo, borsa, valuta e ticker Yahoo; si può scegliere un'altra quotazione e **modificare a mano** ogni campo. «Cerca di nuovo» ripete la ricerca. Funziona anche partendo dall'ISIN letto da un PDF

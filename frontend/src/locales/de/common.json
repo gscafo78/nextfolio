@@ -142,6 +142,7 @@
     "closed": "Geschlossen",
     "noClosed": "Keine geschlossenen Positionen.",
     "firstActivity": "Erste Aktivität",
+    "sortBy": "Sortieren nach",
     "lastActivity": "Letzte Aktivität",
     "qty": "Menge",
     "allocation": "Allok.",

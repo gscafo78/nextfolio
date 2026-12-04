@@ -18,9 +18,31 @@ import { accountService, transactionService } from "@/services/transactions";
 import { portfolioService, type PositionOut } from "@/services/portfolio";
 import { HoldingDetailModal } from "@/components/portfolio/HoldingDetailModal";
 import { AccountFavicon } from "@/components/AccountFavicon";
+import { AssetBadge, TYPE_LABELS } from "@/components/transactions/AssetBadge";
+import type { AssetType } from "@/services/transactions";
 
-type SortField = "allocation" | "value" | "change" | "performance" | "name";
+type SortField = "type" | "name" | "first" | "qty" | "value" | "allocation" | "change" | "performance";
+type ClosedSortField = "type" | "name" | "first" | "last" | "invested" | "income" | "pnl" | "performance";
 type SortDir   = "asc" | "desc";
+// Campi testuali/data: primo clic crescente; numerici: primo clic decrescente
+const TEXT_FIELDS = new Set(["type", "name", "first", "last"]);
+const SORT_KEY = "dashboard_holdings_sort";
+const SORT_LABELS: Record<SortField, string> = {
+  type: "common.type", name: "common.name", first: "dashboard.firstActivity", qty: "dashboard.qty",
+  value: "dashboard.value", allocation: "dashboard.allocation", change: "dashboard.change", performance: "dashboard.performance",
+};
+
+function loadSort<F extends string>(key: string, fallback: { f: F; d: SortDir }): { f: F; d: SortDir } {
+  try { return { ...fallback, ...JSON.parse(localStorage.getItem(key) ?? "{}") }; } catch { return fallback; }
+}
+
+/** Confronto con valori mancanti sempre in fondo; a parità, nome alfabetico. */
+function cmp(va: string | number | null | undefined, vb: string | number | null | undefined, dir: SortDir): number {
+  const na = va == null || va === "", nb = vb == null || vb === "";
+  if (na || nb) return na === nb ? 0 : na ? 1 : -1;
+  const r = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), undefined, { sensitivity: "base" });
+  return dir === "asc" ? r : -r;
+}
 type Period    = string;
 type PositionWithPeriod = PositionOut & { periodPnlEur: number | null; periodPnlPct: number | null };
 
@@ -101,8 +123,12 @@ export function Dashboard() {
 
   const { period, setPeriod } = usePeriod();
   const [showClosed, setShowClosed] = useState(false);
-  const [sortField, setSortField] = useState<SortField>("allocation");
-  const [sortDir,   setSortDir]   = useState<SortDir>("desc");
+  // Ordinamento predefinito: per tipo, poi alfabetico (ricordato nel browser)
+  const [openSort, setOpenSort] = useState(() => loadSort<SortField>(SORT_KEY, { f: "type", d: "asc" }));
+  const [closedSort, setClosedSort] = useState(() => loadSort<ClosedSortField>(SORT_KEY + "_closed", { f: "type", d: "asc" }));
+  const sortField = openSort.f, sortDir = openSort.d;
+  useEffect(() => { localStorage.setItem(SORT_KEY, JSON.stringify(openSort)); }, [openSort]);
+  useEffect(() => { localStorage.setItem(SORT_KEY + "_closed", JSON.stringify(closedSort)); }, [closedSort]);
   const [backfillDone, setBackfillDone] = useState<string | null>(null);
   const [selectedAssetId, setSelectedAssetId] = useState<number | null>(null);
   const qc = useQueryClient();
@@ -365,23 +391,43 @@ export function Dashboard() {
   }));
 
   // ── Sort positions ──────────────────────────────────────────────────────────
-  function handleSort(field: SortField) {
-    if (sortField === field) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
-    else { setSortField(field); setSortDir("desc"); }
-  }
-  const sortedPositions = [...positionsWithPeriod].sort((a, b) => {
-    if (sortField === "name")
-      return sortDir === "asc" ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
-    const vals: Record<SortField, [number, number]> = {
-      allocation:  [a.current_value_eur ?? 0, b.current_value_eur ?? 0],
-      value:       [a.current_value_eur ?? 0, b.current_value_eur ?? 0],
-      change:      [a.periodPnlEur ?? 0,      b.periodPnlEur ?? 0],
-      performance: [a.periodPnlPct ?? 0,      b.periodPnlPct ?? 0],
-      name:        [0, 0],
-    };
-    const [va, vb] = vals[sortField];
-    return sortDir === "asc" ? va - vb : vb - va;
-  });
+  // stessa etichetta mostrata nel badge, così l'ordine alfabetico corrisponde a ciò che si vede
+  const typeLabel = (type: string) => TYPE_LABELS[type as AssetType] ?? type;
+  const nextSort = <F extends string>(cur: { f: F; d: SortDir }, field: F): { f: F; d: SortDir } =>
+    cur.f === field ? { f: field, d: cur.d === "asc" ? "desc" : "asc" } : { f: field, d: TEXT_FIELDS.has(field) ? "asc" : "desc" };
+  function handleSort(field: SortField) { setOpenSort((c) => nextSort(c, field)); }
+  function handleClosedSort(field: ClosedSortField) { setClosedSort((c) => nextSort(c, field)); }
+
+  const openValue = (p: PositionWithPeriod, f: SortField): string | number | null => {
+    switch (f) {
+      case "type":        return typeLabel(p.asset_type);
+      case "name":        return p.name;
+      case "first":       return firstBuyDate[p.asset_id] ?? null;
+      case "qty":         return p.quantity;
+      case "value":
+      case "allocation":  return p.current_value_eur ?? null;
+      case "change":      return p.periodPnlEur ?? null;
+      case "performance": return p.periodPnlPct ?? null;
+    }
+  };
+  const sortedPositions = [...positionsWithPeriod].sort((a, b) =>
+    cmp(openValue(a, sortField), openValue(b, sortField), sortDir) || cmp(a.name, b.name, "asc"));
+
+  type ClosedRow = (typeof closedRows)[number];
+  const closedValue = (r: ClosedRow, f: ClosedSortField): string | number | null => {
+    switch (f) {
+      case "type":        return typeLabel(r.asset.type);
+      case "name":        return r.asset.name;
+      case "first":       return r.firstDate;
+      case "last":        return r.lastDate;
+      case "invested":    return r.totalBought;
+      case "income":      return r.totalSold;
+      case "pnl":         return r.pnl;
+      case "performance": return r.pnlPct;
+    }
+  };
+  const sortedClosed = [...closedRows].sort((a, b) =>
+    cmp(closedValue(a, closedSort.f), closedValue(b, closedSort.f), closedSort.d) || cmp(a.asset.name, b.asset.name, "asc"));
 
 
   // Period label for KPI card
@@ -582,6 +628,20 @@ export function Dashboard() {
 
               {!showClosed && (
                 <>
+                  {/* Mobile: ordinamento (non ci sono intestazioni di colonna) */}
+                  <div className="md:hidden flex items-center gap-2 px-4 py-2 border-b border-gray-50 text-xs text-gray-500">
+                    <span>{t("dashboard.sortBy")}</span>
+                    <select value={sortField} onChange={(e) => handleSort(e.target.value as SortField)}
+                      className="border border-gray-200 rounded-md px-2 py-1 bg-white text-gray-700">
+                      {(["type", "name", "first", "qty", "value", "allocation", "change", "performance"] as SortField[]).map((f) => (
+                        <option key={f} value={f}>{t(SORT_LABELS[f])}</option>
+                      ))}
+                    </select>
+                    <button type="button" onClick={() => setOpenSort((c) => ({ ...c, d: c.d === "asc" ? "desc" : "asc" }))}
+                      className="p-1 rounded-md border border-gray-200" aria-label="asc/desc">
+                      {sortDir === "asc" ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
                   {/* Mobile: card list */}
                   <div className="md:hidden divide-y divide-gray-50">
                     {positionsLoading
@@ -608,8 +668,9 @@ export function Dashboard() {
                             >
                               <div className="min-w-0 flex-1 mr-4">
                                 <div className="font-medium text-gray-900 truncate text-sm">{pos.name}</div>
-                                <div className="text-xs text-gray-400 mt-0.5">
-                                  {pos.symbol}{alloc != null ? ` · ${alloc.toFixed(1)}%` : ""}
+                                <div className="text-xs text-gray-400 mt-0.5 flex items-center gap-1.5">
+                                  <AssetBadge type={pos.asset_type as AssetType} />
+                                  <span>{pos.symbol}{alloc != null ? ` · ${alloc.toFixed(1)}%` : ""}</span>
                                 </div>
                               </div>
                               <div className="flex-shrink-0 text-right">
@@ -637,9 +698,10 @@ export function Dashboard() {
                   <table className="hidden md:table w-full text-sm">
                     <thead>
                       <tr className="border-b border-gray-50 bg-gray-50/50 text-left">
-                        <SortTh field="name" current={sortField} dir={sortDir} onSort={handleSort} className="pl-5">{t("common.name")}</SortTh>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("dashboard.firstActivity")}</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("dashboard.qty")}</th>
+                        <SortTh field="type" current={sortField} dir={sortDir} onSort={handleSort} className="pl-5">{t("common.type")}</SortTh>
+                        <SortTh field="name" current={sortField} dir={sortDir} onSort={handleSort}>{t("common.name")}</SortTh>
+                        <SortTh field="first" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.firstActivity")}</SortTh>
+                        <SortTh field="qty" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.qty")}</SortTh>
                         <SortTh field="value" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.value")}</SortTh>
                         <SortTh field="allocation" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.allocation")}</SortTh>
                         <SortTh field="change" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.change")}</SortTh>
@@ -648,7 +710,7 @@ export function Dashboard() {
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {positionsLoading
-                        ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} cols={7} />)
+                        ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} cols={8} />)
                         : sortedPositions.map((pos) => {
                             const alloc = totalValue > 0 && pos.current_value_eur != null
                               ? (pos.current_value_eur / totalValue) * 100 : null;
@@ -676,22 +738,24 @@ export function Dashboard() {
                   <div className="p-10 text-center text-sm text-gray-400">{t("dashboard.noClosed")}</div>
                 ) : (
                   <div className="overflow-x-auto">
-                  <table className="w-full text-sm min-w-[600px]">
+                  <table className="w-full text-sm min-w-[700px]">
                     <thead>
                       <tr className="border-b border-gray-50 bg-gray-50/50 text-left">
-                        <th className="pl-5 pr-4 py-3 text-xs font-medium text-gray-400 uppercase">{t("common.name")}</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("dashboard.firstActivity")}</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("dashboard.lastActivity")}</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("transactions.invested")}</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("dashboard.income")}</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("dashboard.pnl")}</th>
-                        <th className="pr-5 pl-4 py-3 text-xs font-medium text-gray-400 uppercase text-right">{t("dashboard.performance")}</th>
+                        <SortTh field="type" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="pl-5">{t("common.type")}</SortTh>
+                        <SortTh field="name" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort}>{t("common.name")}</SortTh>
+                        <SortTh field="first" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("dashboard.firstActivity")}</SortTh>
+                        <SortTh field="last" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("dashboard.lastActivity")}</SortTh>
+                        <SortTh field="invested" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("transactions.invested")}</SortTh>
+                        <SortTh field="income" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("dashboard.income")}</SortTh>
+                        <SortTh field="pnl" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("dashboard.pnl")}</SortTh>
+                        <SortTh field="performance" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="pr-5 text-right">{t("dashboard.performance")}</SortTh>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-50">
-                      {closedRows.map(({ asset, firstDate, lastDate, totalBought, totalSold, pnl, pnlPct }) => (
+                      {sortedClosed.map(({ asset, firstDate, lastDate, totalBought, totalSold, pnl, pnlPct }) => (
                         <tr key={asset.id} className="hover:bg-gray-50/70 transition-colors">
-                          <td className="pl-5 pr-4 py-3.5">
+                          <td className="pl-5 pr-2 py-3.5 whitespace-nowrap"><AssetBadge type={asset.type} /></td>
+                          <td className="px-4 py-3.5">
                             <div className="font-medium text-gray-900 truncate max-w-[220px]">{asset.name}</div>
                             <div className="text-xs text-gray-400 mt-0.5">{asset.symbol}</div>
                           </td>
@@ -741,9 +805,9 @@ export function Dashboard() {
 
 // ── Sub-components ─────────────────────────────────────────────────────────────
 
-function SortTh({ field, current, dir, onSort, children, className = "" }: {
-  field: SortField; current: SortField; dir: SortDir;
-  onSort: (f: SortField) => void; children: React.ReactNode; className?: string;
+function SortTh<F extends string>({ field, current, dir, onSort, children, className = "" }: {
+  field: F; current: F; dir: SortDir;
+  onSort: (f: F) => void; children: React.ReactNode; className?: string;
 }) {
   const active = current === field;
   return (
@@ -793,7 +857,10 @@ function DesktopHoldingRow({
       onTouchEnd={lp.onTouchEnd}
       onTouchMove={lp.onTouchMove}
     >
-      <td className="pl-5 pr-4 py-3.5">
+      <td className="pl-5 pr-2 py-3.5 whitespace-nowrap">
+        <AssetBadge type={pos.asset_type as AssetType} />
+      </td>
+      <td className="px-4 py-3.5">
         <div className="font-medium text-gray-900 dark:text-slate-100 truncate max-w-[220px]">{pos.name}</div>
         <div className="text-xs text-gray-400 mt-0.5">{pos.symbol}</div>
       </td>

@@ -212,6 +212,7 @@ The global period selector (top right) filters the Performance card and the P&L 
 - **Allocation pie** — breakdown by asset type (or platform, currency, geography)
 - **Per-account breakdown** — stacked bar showing each account's contribution
 - **Top holdings** — list of largest positions by market value
+- **Holdings table** — open and closed positions with a **Type** column (ETF, bond, stock…). Every column can be sorted by clicking its header (click again to reverse); by default the list is sorted **by type, then alphabetically**. On mobile, use the **Sort by** selector above the list. The chosen order is remembered in the browser
 
 ### Price Ticker
 

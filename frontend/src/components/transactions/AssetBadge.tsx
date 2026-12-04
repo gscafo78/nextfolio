@@ -1,6 +1,6 @@
 import type { AssetType, Exchange } from "@/services/transactions";
 
-const TYPE_LABELS: Record<AssetType, string> = {
+export const TYPE_LABELS: Record<AssetType, string> = {
   STOCK: "Azione",
   ETF: "ETF",
   BOND: "Obbligazione",
@@ -39,8 +39,8 @@ export function AssetBadge({ type, exchange, size = "sm" }: AssetBadgeProps) {
   const px = size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-sm";
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={`${px} rounded-full font-medium ${TYPE_COLORS[type]}`}>
-        {TYPE_LABELS[type]}
+      <span className={`${px} rounded-full font-medium ${TYPE_COLORS[type] ?? "bg-gray-100 text-gray-600"}`}>
+        {TYPE_LABELS[type] ?? type}
       </span>
       {exchange && exchange !== "OTHER" && (
         <span className={`${px} rounded-full font-medium bg-gray-100 text-gray-600`}>
