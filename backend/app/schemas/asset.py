@@ -45,6 +45,7 @@ class AssetCreate(BaseModel):
     exchange: Exchange = Exchange.OTHER
     currency: str = "EUR"
     sector: str | None = None
+    yahoo_ticker: str | None = None      # ticker Yahoo esplicito (es. EIMI.MI) per i prezzi
 
     @field_validator("isin")
     @classmethod
@@ -112,3 +113,17 @@ class AssetSearch(BaseModel):
     currency: str
 
     model_config = {"from_attributes": True}
+
+
+class AssetLookupOut(BaseModel):
+    """Candidato trovato online per creare un titolo (da scegliere e modificare)."""
+    source: str                          # yahoo | borsaitaliana
+    isin: str | None = None
+    symbol: str
+    yahoo_ticker: str | None = None
+    name: str
+    type: AssetType
+    exchange: Exchange
+    exchange_label: str | None = None
+    currency: str | None = None
+    price: float | None = None

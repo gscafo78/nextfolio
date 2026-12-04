@@ -5,6 +5,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.22.0] — 2026-12-04
+### Added
+- **Dati online alla creazione di un nuovo titolo**: aprendo «Crea nuovo asset…» Nextfolio cerca subito il titolo online — **Borsa Italiana** per ISIN italiani e obbligazioni (nome, mercato MOT/EuroTLX, valuta; Yahoo non conosce la maggior parte dei BTP) e **Yahoo Finance** per ISIN, ticker o nome (tipo, borsa, valuta) — e propone le quotazioni trovate, con **Milano per prima** anche quando Yahoo restituisce solo Londra o Francoforte (es. `EIMI.L` → `EIMI.MI`). Il primo risultato precompila ISIN, simbolo, nome, tipo, borsa, valuta e ticker Yahoo; si può scegliere un'altra quotazione e **modificare a mano** ogni campo. «Cerca di nuovo» ripete la ricerca. Funziona anche partendo dall'ISIN letto da un PDF
+- API `GET /assets/online-lookup?q=`; `POST /assets` accetta `yahoo_ticker`; nuovo campo «Ticker Yahoo» nel pannello
+
+---
+
 ## [1.21.0] — 2026-12-04
 ### Added
 - **Precompilazione da PDF** nella finestra «Nuova transazione»: si carica la nota di eseguito del broker e vengono compilati tipo, data, quantità, prezzo, commissioni, conto (riconosciuto dal nome del broker) e nota con il riferimento dell'ordine. Formati: **Scalable Capital** (nota contrattuale, anche con il font a codifica incorporata) e **Trade Republic** (ordini e piani di accumulo); altri PDF danno dati parziali con avviso. Se l'ISIN non è ancora in Nextfolio il campo titolo è precompilato per crearlo. Controllo quantità × prezzo = controvalore. Il PDF è letto in memoria e **non viene salvato**. API `POST /transactions/parse-pdf`; dipendenza `pypdfium2`

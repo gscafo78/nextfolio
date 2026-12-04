@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, X } from "lucide-react";
-import { assetService, type Asset, type AssetType, type Exchange } from "@/services/transactions";
+import { Globe, Plus, X } from "lucide-react";
+import { assetService, type Asset, type AssetLookup, type AssetType, type Exchange } from "@/services/transactions";
 
 interface AssetAutocompleteProps {
   onSelect: (asset: Asset) => void;
@@ -32,7 +32,12 @@ export function AssetAutocomplete({ onSelect, placeholder = "Cerca per nome, tic
     type: "BOND" as AssetType,
     exchange: "MOT" as Exchange,
     currency: "EUR",
+    yahoo_ticker: "",
   });
+  // Dati trovati online per il nuovo titolo (precompilano il form, sempre modificabile)
+  const [lookup, setLookup] = useState<AssetLookup[] | null>(null);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupPick, setLookupPick] = useState<number | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -83,10 +88,12 @@ export function AssetAutocomplete({ onSelect, placeholder = "Cerca per nome, tic
         type: form.type,
         exchange: form.exchange,
         currency: form.currency.trim().toUpperCase() || "EUR",
+        yahoo_ticker: form.yahoo_ticker.trim() || undefined,
       });
       choose(asset);
       setShowCreate(false);
-      setForm({ isin: "", symbol: "", name: "", type: "BOND", exchange: "MOT", currency: "EUR" });
+      setForm({ isin: "", symbol: "", name: "", type: "BOND", exchange: "MOT", currency: "EUR", yahoo_ticker: "" });
+      setLookup(null);
     } catch (e: any) {
       setCreateError(e?.response?.data?.detail ?? "Errore nella creazione dell'asset");
     } finally {
@@ -94,17 +101,49 @@ export function AssetAutocomplete({ onSelect, placeholder = "Cerca per nome, tic
     }
   };
 
-  // Pre-fill form when the user opens create panel with current query
+  const applyLookup = (c: AssetLookup, i: number) => {
+    setLookupPick(i);
+    setForm((f) => ({
+      ...f,
+      isin: c.isin ?? f.isin,
+      symbol: c.symbol,
+      name: c.name,
+      type: c.type,
+      exchange: c.exchange,
+      currency: c.currency ?? f.currency,
+      yahoo_ticker: c.yahoo_ticker ?? "",
+    }));
+  };
+
+  const runLookup = async (q: string) => {
+    if (q.trim().length < 2) return;
+    setLookupLoading(true);
+    setLookup(null);
+    setLookupPick(null);
+    try {
+      const res = await assetService.lookupOnline(q.trim());
+      setLookup(res);
+      if (res.length > 0) applyLookup(res[0], 0);
+    } catch {
+      setLookup([]);
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
+  // Precompila il form con la ricerca e cerca subito i dati online
   const openCreate = () => {
     const q = query.trim();
     const looksLikeIsin = /^[A-Z]{2}[A-Z0-9]{10}$/.test(q.toUpperCase());
     setForm((f) => ({
       ...f,
       isin: looksLikeIsin ? q.toUpperCase() : f.isin,
-      symbol: looksLikeIsin ? q.toUpperCase() : q.toUpperCase(),
+      symbol: q.toUpperCase(),
+      name: looksLikeIsin ? f.name : q,
     }));
     setOpen(false);
     setShowCreate(true);
+    runLookup(q);
   };
 
   return (
@@ -167,6 +206,43 @@ export function AssetAutocomplete({ onSelect, placeholder = "Cerca per nome, tic
             </button>
           </div>
 
+          {/* Dati online */}
+          <div className="rounded-lg bg-gray-50 px-3 py-2 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-medium text-gray-600">
+                <Globe className="w-3.5 h-3.5" />
+                {lookupLoading ? "Ricerca dati online…" : "Dati online (Borsa Italiana, Yahoo)"}
+              </span>
+              <button type="button" disabled={lookupLoading}
+                onClick={() => runLookup(form.isin || form.name || form.symbol)}
+                className="text-xs text-brand-600 hover:text-brand-800 disabled:opacity-40">
+                Cerca di nuovo
+              </button>
+            </div>
+            {lookup && lookup.length === 0 && !lookupLoading && (
+              <p className="text-xs text-amber-700">Nessun dato trovato online: compila i campi a mano.</p>
+            )}
+            {lookup && lookup.length > 0 && (
+              <>
+                <p className="text-xs text-gray-400">Scegli la quotazione; puoi poi modificare ogni campo.</p>
+                <ul className="space-y-1 max-h-32 overflow-auto">
+                  {lookup.map((c, i) => (
+                    <li key={`${c.yahoo_ticker ?? c.symbol}-${c.exchange}-${i}`}>
+                      <button type="button" onClick={() => applyLookup(c, i)}
+                        className={`w-full text-left px-2 py-1 rounded border text-xs ${
+                          lookupPick === i ? "border-brand-500 bg-brand-50" : "border-gray-200 bg-white hover:bg-gray-100"
+                        }`}>
+                        <span className="font-medium text-gray-800">{c.yahoo_ticker ?? c.symbol}</span>
+                        <span className="text-gray-500"> · {c.exchange_label ?? c.exchange} · {c.type}{c.currency ? ` · ${c.currency}` : ""}</span>
+                        <div className="text-gray-500 truncate">{c.name}</div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className={labelClass}>ISIN</label>
@@ -206,6 +282,12 @@ export function AssetAutocomplete({ onSelect, placeholder = "Cerca per nome, tic
               <input className={inputClass} placeholder="EUR" maxLength={3} value={form.currency}
                 onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value.toUpperCase() }))} />
             </div>
+          </div>
+
+          <div>
+            <label className={labelClass}>Ticker Yahoo (facoltativo)</label>
+            <input className={inputClass} placeholder="es. EIMI.MI" value={form.yahoo_ticker}
+              onChange={(e) => setForm((f) => ({ ...f, yahoo_ticker: e.target.value.trim() }))} />
           </div>
 
           {createError && <p className="text-xs text-red-600">{createError}</p>}

@@ -61,6 +61,19 @@ export interface Transaction {
   price_correction?: PriceCorrection | null;
 }
 
+export interface AssetLookup {
+  source: "yahoo" | "borsaitaliana";
+  isin: string | null;
+  symbol: string;
+  yahoo_ticker: string | null;
+  name: string;
+  type: AssetType;
+  exchange: Exchange;
+  exchange_label: string | null;
+  currency: string | null;
+  price: number | null;
+}
+
 export interface PdfNote {
   broker: string | null;
   type: TransactionType | null;
@@ -213,7 +226,13 @@ export const assetService = {
     return data;
   },
 
-  async create(body: { isin?: string; symbol: string; name: string; type: AssetType; exchange: Exchange; currency: string }): Promise<Asset> {
+  /** Dati online (Borsa Italiana, Yahoo) per creare un titolo non presente */
+  async lookupOnline(q: string): Promise<AssetLookup[]> {
+    const { data } = await api.get<AssetLookup[]>("/assets/online-lookup", { params: { q } });
+    return data;
+  },
+
+  async create(body: { isin?: string; symbol: string; name: string; type: AssetType; exchange: Exchange; currency: string; yahoo_ticker?: string }): Promise<Asset> {
     const { data } = await api.post<Asset>("/assets", body);
     return data;
   },

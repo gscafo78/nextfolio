@@ -170,6 +170,10 @@ Transactions are the raw ledger entries that drive all portfolio calculations. T
 
 **Prefill from a PDF.** At the top of the form, **Load trade confirmation (PDF)** reads a broker note and fills in type, date, quantity, price, fees, account (matched by broker name) and a note with the order reference. Supported: **Scalable Capital** contract notes and **Trade Republic** order / savings-plan executions; other PDFs give partial data with a warning. If the ISIN is not yet in Nextfolio, the Asset field is prefilled with it so you can create the security. Always check the values before saving. The PDF is read in memory and **never stored**.
 
+### Creating a new security
+
+If the search in the Asset field finds nothing, choose **Create new asset…**. Nextfolio immediately looks the security up online — **Borsa Italiana** for Italian ISINs and bonds (name, MOT/EuroTLX market, currency) and **Yahoo Finance** for ISIN, ticker or name — and lists the listings it found. The **Milan listing** is proposed first when it exists (also when Yahoo only returns London or Frankfurt). The first result fills in ISIN, symbol, name, type, exchange, currency and Yahoo ticker; pick another listing or **edit any field by hand** before **Create and select**. **Search again** reruns the lookup with the ISIN or name you typed.
+
 ### Editing / Deleting
 
 Click the **⋮ kebab menu** on any transaction row to edit or delete it.

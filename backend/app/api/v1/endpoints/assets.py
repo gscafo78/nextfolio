@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.user import User
-from app.schemas.asset import AssetCreate, AssetOut, AssetSearch, AssetUpdate
+from app.schemas.asset import AssetCreate, AssetLookupOut, AssetOut, AssetSearch, AssetUpdate
 from app.services.asset import create_asset, get_asset_by_id, search_assets, update_asset
 from app.services.market_data.enricher import enrich_asset
 
@@ -18,6 +18,16 @@ async def search(
     _: User = Depends(get_current_user),
 ):
     return await search_assets(db, q)
+
+
+@router.get("/online-lookup", response_model=list[AssetLookupOut])
+async def online_lookup(
+    q: str = Query(..., min_length=2, max_length=100),
+    _: User = Depends(get_current_user),
+):
+    """Dati online (Borsa Italiana, Yahoo) per precompilare la creazione di un titolo."""
+    from app.services.market_data.asset_lookup import lookup_online
+    return await lookup_online(q)
 
 
 @router.get("/{asset_id}", response_model=AssetOut)

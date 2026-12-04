@@ -242,6 +242,7 @@ Returns `{broker, type, date, isin, name, quantity, price, currency, amount, fee
 
 ```
 GET /assets/search?q=MSCI+World
+GET /assets/online-lookup?q=IE00BKM4GZ66   # online data for a security not yet in the DB (Borsa Italiana + Yahoo, Milan listing first)
 GET /assets/lookup?isin=IE00B4L5Y983
 GET /prices/{asset_id}
 POST /assets/{id}/backfill      # trigger historical price backfill
