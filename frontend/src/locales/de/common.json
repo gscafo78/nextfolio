@@ -205,10 +205,18 @@
     "clone": "Duplizieren",
     "cloneTransaction": "Transaktion duplizieren",
     "cloneDesc": "Menge, Preis und Datum ausfüllen",
+    "assetChanged": "Das Wertpapier wechselt von „{{from}}“ zu „{{to}}“: Preis und Währung prüfen.",
     "actions": "Aktionen"
   },
   "transactionForm": {
     "selectAccount": "Konto auswählen...",
+    "pdfImport": "Abrechnung laden (PDF)",
+    "pdfReading": "PDF wird gelesen…",
+    "pdfHint": "Füllt die Felder aus einer Abrechnung von Scalable Capital oder Trade Republic aus. Die Datei wird nicht gespeichert.",
+    "pdfLoaded": "Daten aus dem PDF gelesen ({{broker}}): vor dem Speichern prüfen",
+    "pdfTotal": "Summe",
+    "pdfAssetMissing": "Wertpapier {{isin}} {{name}} nicht vorhanden: über das Feld Asset anlegen (ISIN bereits eingetragen).",
+    "pdfError": "PDF konnte nicht gelesen werden",
     "selectType": "— auswählen —",
     "fees": "Gebühren (EUR)",
     "fxRate": "Wechselkurs {{currency}}/EUR",

@@ -225,9 +225,16 @@ POST /transactions
 
 ### Update / Delete
 ```
-PATCH  /transactions/{id}
+PUT    /transactions/{id}
 DELETE /transactions/{id}
 ```
+`PUT` accepts any subset of the create fields, including `asset_id` (change the security; send `price_currency` too if it differs). `account_id` and `asset_id` are validated (404 if the account is not yours or the asset does not exist).
+
+### Read a broker PDF (prefill)
+```
+POST /transactions/parse-pdf        (multipart, field "file", max 5 MB)
+```
+Returns `{broker, type, date, isin, name, quantity, price, currency, amount, fee, total, reference, warnings[], asset, account_id}` — `asset` is the existing security with the same ISIN, `account_id` the user's account matching the broker. Supported: Scalable Capital, Trade Republic; others partial. The file is not stored.
 
 ---
 

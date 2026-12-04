@@ -168,14 +168,16 @@ Transactions are the raw ledger entries that drive all portfolio calculations. T
 3. Fill in **Date**, **Quantity**, **Price**, and **Fee**.
 4. For non-EUR assets, enter the **Exchange rate** (EUR per 1 unit of the asset's currency). Click the FX button to auto-fill the ECB rate for the transaction date.
 
+**Prefill from a PDF.** At the top of the form, **Load trade confirmation (PDF)** reads a broker note and fills in type, date, quantity, price, fees, account (matched by broker name) and a note with the order reference. Supported: **Scalable Capital** contract notes and **Trade Republic** order / savings-plan executions; other PDFs give partial data with a warning. If the ISIN is not yet in Nextfolio, the Asset field is prefilled with it so you can create the security. Always check the values before saving. The PDF is read in memory and **never stored**.
+
 ### Editing / Deleting
 
 Click the **⋮ kebab menu** on any transaction row to edit or delete it.
 
 ### Kebab menu quick actions
 
-- **Edit** — modify any field of the transaction
-- **Duplicate** — create a copy of the transaction (useful for regular DCA purchases)
+- **Edit** — modify any field of the transaction, **including the security**: the current one is suggested, you can pick another (price currency follows the new security)
+- **Duplicate** — create a copy of the transaction (useful for regular DCA purchases); the security can be changed as well
 - **Delete** — permanently remove the transaction (this recalculates all P&L)
 
 ---

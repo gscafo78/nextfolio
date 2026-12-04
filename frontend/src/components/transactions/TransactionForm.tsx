@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Sparkles, ChevronDown } from "lucide-react";
+import { RefreshCw, Sparkles, ChevronDown, FileUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { getIntlLocale } from "@/utils/format";
 import i18n from "@/i18n";
@@ -12,6 +12,7 @@ import {
   fxService,
   transactionService,
   type Asset,
+  type PdfNote,
   type PriceCorrection,
 } from "@/services/transactions";
 import { bondService, type BondDetailCreate, FREQUENCY_LABELS, type CouponFrequency } from "@/services/bonds";
@@ -58,6 +59,11 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
   const [enrichError, setEnrichError] = useState<string | null>(null);
   // Prezzo corretto dal backend: si mostra l'avviso prima di chiudere il form
   const [correction, setCorrection] = useState<{ c: PriceCorrection; symbol: string; currency: string } | null>(null);
+  // Precompilazione da nota di eseguito PDF
+  const [pdfNote, setPdfNote] = useState<PdfNote | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+  const [assetKey, setAssetKey] = useState(0);      // rimonta l'autocomplete con il titolo letto dal PDF
   const qc = useQueryClient();
 
   const { data: accounts = [] } = useQuery({
@@ -155,6 +161,31 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
     }
   };
 
+  const handlePdf = async (file: File | undefined) => {
+    if (!file) return;
+    setPdfLoading(true);
+    setPdfError(null);
+    try {
+      const note = await transactionService.parsePdf(file);
+      setPdfNote(note);
+      if (note.type) setValue("type", note.type);
+      if (note.date) setValue("date", note.date);
+      if (note.quantity != null) setValue("quantity", note.quantity);
+      if (note.price != null) setValue("price", note.price);
+      setValue("fee", note.fee ?? 0);
+      if (note.account_id) setValue("account_id", note.account_id);
+      if (note.reference) setValue("notes", note.reference);
+      setSelectedAsset(note.asset);
+      setAssetKey((k) => k + 1);
+      // dopo l'effetto che imposta la valuta dal titolo
+      if (note.currency) setTimeout(() => setPriceCurrency(note.currency!), 0);
+    } catch (e: any) {
+      setPdfError(e?.response?.data?.detail ?? t("transactionForm.pdfError"));
+    } finally {
+      setPdfLoading(false);
+    }
+  };
+
   const { mutate, isPending } = useMutation({
     mutationFn: async (data: FormData) => {
       if (!selectedAsset) throw new Error("Seleziona un asset");
@@ -185,6 +216,8 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
       setPriceCurrency("EUR");
       setBondFields({ face_value: 100, coupon_rate: 0, coupon_frequency: "SEMI_ANNUAL", first_coupon_date: "", maturity_date: "", issue_date: "" });
       setShowBondSection(false);
+      setPdfNote(null);
+      setAssetKey((k) => k + 1);
       if (tx.price_correction) {
         setCorrection({ c: tx.price_correction, symbol: tx.asset?.name || tx.asset?.symbol || "", currency: tx.price_currency });
         return;
@@ -216,10 +249,35 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
 
   return (
     <form onSubmit={handleSubmit((d) => mutate(d))} className="space-y-4">
+      {/* Precompilazione da PDF */}
+      <div className="rounded-lg border border-dashed border-gray-300 dark:border-slate-600 px-3 py-2">
+        <label className="flex items-center gap-2 text-sm text-brand-700 cursor-pointer w-fit">
+          <FileUp className="w-4 h-4" />
+          <span className="font-medium">{pdfLoading ? t("transactionForm.pdfReading") : t("transactionForm.pdfImport")}</span>
+          <input type="file" accept="application/pdf,.pdf" className="hidden" disabled={pdfLoading}
+            onChange={(e) => { handlePdf(e.target.files?.[0]); e.target.value = ""; }} />
+        </label>
+        <p className="text-xs text-gray-400 mt-0.5">{t("transactionForm.pdfHint")}</p>
+        {pdfError && <p className="text-xs text-red-600 mt-1">{pdfError}</p>}
+        {pdfNote && (
+          <div className="text-xs mt-1 space-y-0.5">
+            <p className="text-green-700">
+              {t("transactionForm.pdfLoaded", { broker: pdfNote.broker ?? "?" })}
+              {pdfNote.total != null && ` · ${t("transactionForm.pdfTotal")}: ${pdfNote.total} ${pdfNote.currency ?? ""}`}
+            </p>
+            {!pdfNote.asset && pdfNote.isin && (
+              <p className="text-amber-700">{t("transactionForm.pdfAssetMissing", { isin: pdfNote.isin, name: pdfNote.name ?? "" })}</p>
+            )}
+            {pdfNote.warnings.map((w) => <p key={w} className="text-amber-700">{w}</p>)}
+          </div>
+        )}
+      </div>
+
       {/* Asset */}
       <div>
         <label className="text-sm font-medium text-gray-700 block mb-1">{t("common.asset")}</label>
-        <AssetAutocomplete onSelect={(asset) => setSelectedAsset(asset)} />
+        <AssetAutocomplete key={assetKey} initialAsset={pdfNote?.asset ?? null} initialQuery={pdfNote?.isin ?? ""}
+          onSelect={(asset) => setSelectedAsset(asset)} />
       </div>
 
       {/* Conto + Tipo */}

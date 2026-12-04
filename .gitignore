@@ -42,3 +42,6 @@ Thumbs.db
 
 # Backup database (scripts/backup-postgres.sh)
 backups/
+
+# Documenti personali (note di eseguito PDF usate come esempio): mai in git
+import/

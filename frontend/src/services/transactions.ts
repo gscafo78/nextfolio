@@ -61,6 +61,24 @@ export interface Transaction {
   price_correction?: PriceCorrection | null;
 }
 
+export interface PdfNote {
+  broker: string | null;
+  type: TransactionType | null;
+  date: string | null;
+  isin: string | null;
+  name: string | null;
+  quantity: number | null;
+  price: number | null;
+  currency: string | null;
+  amount: number | null;
+  fee: number;
+  total: number | null;
+  reference: string | null;
+  warnings: string[];
+  asset: Asset | null;
+  account_id: number | null;
+}
+
 export interface PriceCorrection {
   original_quantity: number;
   original_price: number;
@@ -109,7 +127,17 @@ export const transactionService = {
     return data;
   },
 
-  async update(id: number, body: Partial<Omit<TransactionCreate, "asset_id">>): Promise<Transaction> {
+  /** Legge una nota di eseguito PDF (il file non viene salvato) */
+  async parsePdf(file: File): Promise<PdfNote> {
+    const fd = new FormData();
+    fd.append("file", file);
+    const { data } = await api.post<PdfNote>("/transactions/parse-pdf", fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return data;
+  },
+
+  async update(id: number, body: Partial<TransactionCreate>): Promise<Transaction> {
     const { data } = await api.put<Transaction>(`/transactions/${id}`, body);
     return data;
   },

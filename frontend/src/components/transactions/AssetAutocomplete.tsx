@@ -5,6 +5,10 @@ import { assetService, type Asset, type AssetType, type Exchange } from "@/servi
 interface AssetAutocompleteProps {
   onSelect: (asset: Asset) => void;
   placeholder?: string;
+  /** Titolo già selezionato all'apertura (modifica/clonazione, PDF) */
+  initialAsset?: Asset | null;
+  /** Testo di ricerca iniziale (es. ISIN letto da un PDF senza titolo corrispondente) */
+  initialQuery?: string;
 }
 
 const ASSET_TYPES: AssetType[] = ["STOCK", "ETF", "BOND", "CRYPTO", "COMMODITY", "REIT"];
@@ -13,11 +17,11 @@ const EXCHANGES: Exchange[] = ["MIL", "EuroTLX", "MOT", "XETRA", "NYSE", "NASDAQ
 const labelClass = "block text-xs font-medium text-gray-500 mb-1";
 const inputClass = "w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent";
 
-export function AssetAutocomplete({ onSelect, placeholder = "Cerca per nome, ticker o ISIN..." }: AssetAutocompleteProps) {
-  const [query, setQuery] = useState("");
+export function AssetAutocomplete({ onSelect, placeholder = "Cerca per nome, ticker o ISIN...", initialAsset = null, initialQuery = "" }: AssetAutocompleteProps) {
+  const [query, setQuery] = useState(initialAsset ? initialAsset.symbol : initialQuery);
   const [results, setResults] = useState<Asset[]>([]);
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<Asset | null>(null);
+  const [selected, setSelected] = useState<Asset | null>(initialAsset);
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState("");

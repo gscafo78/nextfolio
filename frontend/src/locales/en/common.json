@@ -205,10 +205,18 @@
     "clone": "Clone",
     "cloneTransaction": "Clone transaction",
     "cloneDesc": "Fill in quantity, price and date",
+    "assetChanged": "The security will change from \"{{from}}\" to \"{{to}}\": check price and currency.",
     "actions": "Actions"
   },
   "transactionForm": {
     "selectAccount": "Select an account...",
+    "pdfImport": "Load trade confirmation (PDF)",
+    "pdfReading": "Reading PDF…",
+    "pdfHint": "Prefill the fields from a Scalable Capital or Trade Republic note. The file is not stored.",
+    "pdfLoaded": "Data read from the PDF ({{broker}}): check before saving",
+    "pdfTotal": "total",
+    "pdfAssetMissing": "Security {{isin}} {{name}} not found: create it from the Asset field (ISIN already filled in).",
+    "pdfError": "Unable to read the PDF",
     "selectType": "— select —",
     "fees": "Fees (EUR)",
     "fxRate": "Exchange rate {{currency}}/EUR",

@@ -7,11 +7,12 @@ import { useTranslation } from "react-i18next";
 import { getIntlLocale, getDateFnsLocale } from "@/utils/format";
 import { TopBar } from "@/components/layout/TopBar";
 import { TransactionForm } from "@/components/transactions/TransactionForm";
+import { AssetAutocomplete } from "@/components/transactions/AssetAutocomplete";
 import { CsvImport } from "@/components/transactions/CsvImport";
 import { AssetBadge } from "@/components/transactions/AssetBadge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { accountService, assetService, transactionService, type Transaction, type TransactionType } from "@/services/transactions";
+import { accountService, assetService, transactionService, type Asset, type Transaction, type TransactionType } from "@/services/transactions";
 import { HoldingDetailModal } from "@/components/portfolio/HoldingDetailModal";
 import { AccountFavicon } from "@/components/AccountFavicon";
 
@@ -33,6 +34,10 @@ const TX_TYPES_LIST = ["BUY", "SELL", "DIVIDEND", "COUPON", "FEE", "INTEREST"] a
 function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  // Titolo di riferimento: di default quello attuale, modificabile
+  const [asset, setAsset] = useState<Asset>(tx.asset);
+  const assetChanged = asset.id !== tx.asset_id;
+  const currency = assetChanged ? asset.currency : tx.price_currency;
   const [form, setForm] = useState({
     account_id: tx.account_id,
     type: tx.type,
@@ -51,6 +56,7 @@ function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) 
 
   const { mutate, isPending, error } = useMutation({
     mutationFn: () => transactionService.update(tx.id, {
+      ...(assetChanged ? { asset_id: asset.id, price_currency: currency } : {}),
       account_id: Number(form.account_id),
       type: form.type,
       date: form.date,
@@ -63,6 +69,8 @@ function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) 
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["transactions"] });
       qc.invalidateQueries({ queryKey: ["accounts"] });
+      qc.invalidateQueries({ queryKey: ["portfolio-dashboard"] });
+      qc.invalidateQueries({ queryKey: ["portfolio-performance"] });
       onClose();
     },
   });
@@ -78,6 +86,14 @@ function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) 
             <p className="text-xs text-gray-400 mt-0.5">{tx.asset.name} · #{tx.id}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-700 text-xl leading-none">&times;</button>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-gray-600 block mb-1">{t("common.asset")}</label>
+          <AssetAutocomplete initialAsset={tx.asset} onSelect={setAsset} />
+          {assetChanged && (
+            <p className="text-xs text-amber-700 mt-1">{t("transactions.assetChanged", { from: tx.asset.name, to: asset.name })}</p>
+          )}
         </div>
 
         <div>
@@ -107,13 +123,13 @@ function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) 
 
         <div className="grid grid-cols-3 gap-3">
           <Input label={t("common.quantity")} type="number" step="any" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} />
-          <Input label={`${t("common.price")} (${tx.price_currency})`} type="number" step="any" value={form.price} onChange={(e) => set("price", e.target.value)} />
+          <Input label={`${t("common.price")} (${currency})`} type="number" step="any" value={form.price} onChange={(e) => set("price", e.target.value)} />
           <Input label={t("transactionForm.fees")} type="number" step="any" value={form.fee} onChange={(e) => set("fee", e.target.value)} />
         </div>
 
-        {tx.price_currency !== "EUR" && (
+        {currency !== "EUR" && (
           <Input
-            label={t("transactionForm.fxRate", { currency: tx.price_currency })}
+            label={t("transactionForm.fxRate", { currency })}
             type="number"
             step="any"
             value={form.exchange_rate}
@@ -141,6 +157,9 @@ function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) 
 function CloneTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const [asset, setAsset] = useState<Asset>(tx.asset);
+  const assetChanged = asset.id !== tx.asset_id;
+  const currency = assetChanged ? asset.currency : tx.price_currency;
   const [form, setForm] = useState({
     account_id: tx.account_id,
     type:       tx.type,
@@ -157,12 +176,12 @@ function CloneTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void })
   const { mutate, isPending, error } = useMutation({
     mutationFn: () => transactionService.create({
       account_id:    Number(form.account_id),
-      asset_id:      tx.asset_id,
+      asset_id:      asset.id,
       type:          form.type as TransactionType,
       date:          form.date,
       quantity:      Number(form.quantity),
       price:         Number(form.price),
-      price_currency: tx.price_currency,
+      price_currency: currency,
       exchange_rate: Number(form.exchange_rate),
       fee:           Number(form.fee),
       fee_currency:  tx.fee_currency,
@@ -170,6 +189,8 @@ function CloneTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void })
     }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["portfolio-dashboard"] });
+      qc.invalidateQueries({ queryKey: ["portfolio-performance"] });
       onClose();
     },
   });
@@ -185,6 +206,11 @@ function CloneTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void })
             <p className="text-xs text-gray-400 mt-0.5">{tx.asset.name} &middot; {t("transactions.cloneDesc")}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-700 dark:hover:text-slate-200 text-xl leading-none">&times;</button>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-gray-600 dark:text-slate-400 block mb-1">{t("common.asset")}</label>
+          <AssetAutocomplete initialAsset={tx.asset} onSelect={setAsset} />
         </div>
 
         <div>
@@ -214,13 +240,13 @@ function CloneTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void })
 
         <div className="grid grid-cols-3 gap-3">
           <Input label={t("common.quantity")} type="number" step="any" value={form.quantity} onChange={(e) => set("quantity", e.target.value)} />
-          <Input label={`${t("common.price")} (${tx.price_currency})`} type="number" step="any" value={form.price} onChange={(e) => set("price", e.target.value)} />
+          <Input label={`${t("common.price")} (${currency})`} type="number" step="any" value={form.price} onChange={(e) => set("price", e.target.value)} />
           <Input label={t("transactionForm.fees")} type="number" step="any" value={form.fee} onChange={(e) => set("fee", e.target.value)} />
         </div>
 
-        {tx.price_currency !== "EUR" && (
+        {currency !== "EUR" && (
           <Input
-            label={t("transactionForm.fxRate", { currency: tx.price_currency })}
+            label={t("transactionForm.fxRate", { currency })}
             type="number" step="any"
             value={form.exchange_rate}
             onChange={(e) => set("exchange_rate", e.target.value)}

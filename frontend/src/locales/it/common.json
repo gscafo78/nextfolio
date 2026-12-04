@@ -205,10 +205,18 @@
     "clone": "Clona",
     "cloneTransaction": "Clona transazione",
     "cloneDesc": "Quantità, prezzo e data da compilare",
+    "assetChanged": "Il titolo passerà da «{{from}}» a «{{to}}»: controlla prezzo e valuta.",
     "actions": "Azioni"
   },
   "transactionForm": {
     "selectAccount": "Seleziona un conto...",
+    "pdfImport": "Carica nota di eseguito (PDF)",
+    "pdfReading": "Lettura del PDF…",
+    "pdfHint": "Precompila i campi da una nota di Scalable Capital o Trade Republic. Il file non viene salvato.",
+    "pdfLoaded": "Dati letti dal PDF ({{broker}}): controlla prima di salvare",
+    "pdfTotal": "totale",
+    "pdfAssetMissing": "Titolo {{isin}} {{name}} non presente: crealo dal campo Asset (ISIN già inserito).",
+    "pdfError": "Impossibile leggere il PDF",
     "selectType": "— seleziona —",
     "fees": "Commissioni (EUR)",
     "fxRate": "Tasso di cambio {{currency}}/EUR",

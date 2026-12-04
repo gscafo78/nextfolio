@@ -28,3 +28,4 @@ mcp>=2.3,<3
 pytest>=7.4.0
 pytest-asyncio>=0.23.0
 pytest-cov>=4.1.0
+pypdfium2==5.15.2  # lettura note di eseguito PDF (Apache-2.0/BSD-3)

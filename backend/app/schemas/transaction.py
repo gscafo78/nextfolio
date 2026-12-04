@@ -55,6 +55,7 @@ class TransactionCreate(BaseModel):
 
 class TransactionUpdate(BaseModel):
     account_id: int | None = None
+    asset_id: int | None = None          # cambio del titolo di riferimento
     type: TransactionType | None = None
     date: datetime.date | None = None
     quantity: float | None = None
@@ -102,3 +103,22 @@ class PriceCorrectionOut(BaseModel):
 
 
 TransactionOut.model_rebuild()
+
+
+class PdfNoteOut(BaseModel):
+    """Dati letti da una nota di eseguito in PDF (il file non viene salvato)."""
+    broker: str | None = None
+    type: TransactionType | None = None
+    date: datetime.date | None = None
+    isin: str | None = None
+    name: str | None = None
+    quantity: float | None = None
+    price: float | None = None
+    currency: str | None = None
+    amount: float | None = None
+    fee: float = 0.0
+    total: float | None = None
+    reference: str | None = None
+    warnings: list[str] = []
+    asset: AssetOut | None = None           # titolo già presente con lo stesso ISIN
+    account_id: int | None = None           # conto dell'utente che corrisponde al broker

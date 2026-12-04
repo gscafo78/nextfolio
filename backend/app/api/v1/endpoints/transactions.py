@@ -7,8 +7,8 @@ from app.core.database import get_db
 from app.core.deps import get_current_user
 from app.models.transaction import TransactionType
 from app.models.user import User
-from app.schemas.transaction import PriceCorrectionOut, TransactionCreate, TransactionOut, TransactionUpdate
-from app.services.account import get_account
+from app.schemas.transaction import PdfNoteOut, PriceCorrectionOut, TransactionCreate, TransactionOut, TransactionUpdate
+from app.services.account import get_account, get_accounts
 from app.services.asset import get_or_create_asset
 from app.services.audit import DELETE_TRANSACTION, log_action
 from app.services.csv_import import BrokerFormat, parse_csv
@@ -22,7 +22,7 @@ from app.services.transaction import (
     update_transaction,
 )
 from app.schemas.asset import AssetCreate
-from app.models.asset import AssetType, Exchange
+from app.models.asset import Asset, AssetType, Exchange
 
 router = APIRouter(prefix="/transactions", tags=["transactions"])
 
@@ -70,6 +70,11 @@ async def update(
     tx = await get_transaction(db, tx_id, current_user.id)
     if not tx:
         raise HTTPException(404, "Transazione non trovata")
+    if body.account_id is not None and not await get_account(db, body.account_id, current_user.id):
+        raise HTTPException(404, "Conto non trovato")
+    if body.asset_id is not None and body.asset_id != tx.asset_id:
+        if await db.get(Asset, body.asset_id) is None:
+            raise HTTPException(404, "Titolo non trovato")
     tx = await update_transaction(db, tx, body)
     await invalidate_perf_cache(current_user.id)
     return tx
@@ -99,6 +104,34 @@ async def delete(
     )
     await delete_transaction(db, tx)
     await invalidate_perf_cache(current_user.id)
+
+
+@router.post("/parse-pdf", response_model=PdfNoteOut)
+async def parse_pdf_note(
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Legge una nota di eseguito in PDF e restituisce i campi per precompilare una transazione.
+    Il file viene letto in memoria e non viene salvato."""
+    from sqlalchemy import select
+    from app.services.importer.pdf_note import MAX_PDF_BYTES, PdfNoteError, parse_pdf
+    data = await file.read(MAX_PDF_BYTES + 1)
+    try:
+        note = parse_pdf(data)
+    except PdfNoteError as e:
+        raise HTTPException(422, str(e))
+    out = PdfNoteOut(**note.as_dict())
+    if note.isin:
+        out.asset = (await db.execute(select(Asset).where(Asset.isin == note.isin).order_by(Asset.id))).scalars().first()
+    if note.broker:
+        key = note.broker.lower().split()[0]                 # "scalable" / "trade"
+        for acc in await get_accounts(db, current_user.id):
+            hay = f"{acc.name} {acc.broker or ''}".lower()
+            if key in hay or note.broker.lower() in hay:
+                out.account_id = acc.id
+                break
+    return out
 
 
 @router.post("/import-csv", response_model=list[TransactionOut], status_code=201)
