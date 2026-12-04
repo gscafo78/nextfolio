@@ -5,6 +5,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.23.2] — 2026-12-04
+### Fixed
+- **Performance (Max e altri periodi) non coincideva con il valore del portafoglio**: durante la giornata l'ultimo punto della serie era datato oggi ma valutato alle chiusure di ieri (le chiusure si salvano alle 18:30), e la Dashboard non lo sostituiva col valore live. Ora `GET /portfolio/performance` valuta il punto di oggi ai prezzi correnti (giorni feriali) e la Dashboard lo allinea al valore live: il P&L in euro coincide con il P&L totale (non realizzato + realizzato + proventi). Corretto anche il «valore finale» del prompt AI
+- **Titoli nuovi senza storico prezzi**: creando un titolo («Crea nuovo asset») non si scaricava lo storico e l'EOD serale prende solo l'ultimo mese, quindi la performance li valutava al prezzo di carico. Ora alla creazione parte in background il download dello storico (5 anni)
+### Docs
+- Guida: perché la Performance (Max) in % (TWRR) differisce dal rendimento semplice P&L ÷ investito; finestra del grafico «Oggi» 09:00–18:00
+
+---
+
 ## [1.23.1] — 2026-12-04
 ### Changed
 - Dashboard → posizioni: la colonna **Nome** viene prima di **Tipo** (aperte e chiuse; su mobile il tipo segue il simbolo)

@@ -246,7 +246,14 @@ export function Dashboard() {
     const last = base[base.length - 1];
     const now = new Date();
     const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    if (hasPrices && last.date < todayIso && now.getDay() >= 1 && now.getDay() <= 5) {
+    if (hasPrices && last.date === todayIso && last.value_eur > 0) {
+      // il backend valuta già oggi ai prezzi correnti (cache): si allinea al valore live del WebSocket
+      const delta = totalValue - last.value_eur;
+      out[out.length - 1] = {
+        ...last, value_eur: totalValue, pnl_eur: last.pnl_eur + delta,
+        twrr_pct: ((1 + last.twrr_pct / 100) * (totalValue / last.value_eur) - 1) * 100,
+      };
+    } else if (hasPrices && last.date < todayIso && now.getDay() >= 1 && now.getDay() <= 5) {
       out.push({
         date: todayIso, value_eur: totalValue, invested_eur: last.invested_eur,
         pnl_eur: last.pnl_eur + dailyChange,

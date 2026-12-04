@@ -139,7 +139,7 @@ GET /portfolio/performance?period=1y&account_id=1
 | `start_value_eur` / `end_value_eur` | Value at the opening / end of the period |
 | `net_flows_eur` | Purchases − sales in the period |
 | `income_eur` | Coupons, dividends, interest − fees in the period |
-| `pnl_eur` | `end − start − net_flows + income` |
+| `pnl_eur` | `end − start − net_flows + income`. On weekdays, when the period ends today, today's point is valued at the current (cached) prices instead of the last stored close |
 | `invested_eur` | `start_value + net_flows` |
 | `series[]` | `date, value_eur, invested_eur, pnl_eur, twrr_pct, daily_return_pct, reliable, flow_eur, income_eur` (trading days only) |
 

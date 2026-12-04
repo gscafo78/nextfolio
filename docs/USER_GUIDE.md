@@ -172,7 +172,7 @@ Transactions are the raw ledger entries that drive all portfolio calculations. T
 
 ### Creating a new security
 
-If the search in the Asset field finds nothing, choose **Create new asset…**. Nextfolio immediately looks the security up online — **Borsa Italiana** for Italian ISINs and bonds (name, MOT/EuroTLX market, currency) and **Yahoo Finance** for ISIN, ticker or name — and lists the listings it found. The **Milan listing** is proposed first when it exists (also when Yahoo only returns London or Frankfurt). The first result fills in ISIN, symbol, name, type, exchange, currency and Yahoo ticker; pick another listing or **edit any field by hand** before **Create and select**. **Search again** reruns the lookup with the ISIN or name you typed.
+If the search in the Asset field finds nothing, choose **Create new asset…**. Nextfolio immediately looks the security up online — **Borsa Italiana** for Italian ISINs and bonds (name, MOT/EuroTLX market, currency) and **Yahoo Finance** for ISIN, ticker or name — and lists the listings it found. The **Milan listing** is proposed first when it exists (also when Yahoo only returns London or Frankfurt). The first result fills in ISIN, symbol, name, type, exchange, currency and Yahoo ticker; pick another listing or **edit any field by hand** before **Create and select**. After creation the price history (up to 5 years) is downloaded in the background, so charts and performance are complete from the first purchase. **Search again** reruns the lookup with the ISIN or name you typed.
 
 ### Editing / Deleting
 
@@ -198,11 +198,13 @@ The Dashboard is the home screen. It shows the current state of your portfolio.
 | Invested | Total cost of all open positions (sum of BUY costs) |
 | Unrealized P&L | Difference: market value − invested |
 | Daily Change | Today's price movement in EUR and % |
-| Performance (period) | P&L over the selected period |
+| Performance (period) | P&L over the selected period in EUR, and **TWRR** in % (see below) |
+
+**Why Performance (Max) differs from the P&L of the holdings.** In euro, *Performance (Max)* is the total P&L: unrealized P&L of open positions **+ realized P&L of closed positions + income** (coupons, dividends, interest − fees). The holdings table instead shows the P&L of each open position (for *Max* its period P&L includes the coupons it paid). The **percentage** of the Performance card is the **TWRR** (time-weighted return): each period counts the same regardless of how much money was invested at that time, so early months with a small portfolio weigh as much as recent months with a large one. It is the right measure to compare with an index or a fund, but it differs from the simple return *P&L ÷ invested* (and from XIRR, the money-weighted return shown in Performance). Today's point is valued at the current prices, like the Portfolio Value card; before 18:30 the stored closes are yesterday's.
 
 ### Period Selector
 
-With **Today**, the Dashboard chart plots the portfolio value every few minutes (every 5 minutes) between 06:00 and 20:00, against the previous close. The 5-minute data is read from the market data source each time the page loads (short shared cache) and is not stored in the database; instruments without intraday data (e.g. BTP) stay flat. The curve fills in during the day (on holidays, or before the first sample, a straight line previous close → now is shown).
+With **Today**, the Dashboard chart plots the portfolio value every few minutes (every 5 minutes) between 09:00 and 18:00, against the previous close. The 5-minute data is read from the market data source each time the page loads (short shared cache) and is not stored in the database; instruments without intraday data (e.g. BTP) stay flat. The curve fills in during the day (on holidays, or before the first sample, a straight line previous close → now is shown).
 
 The global period selector (top right) filters the Performance card and the P&L chart. Available periods: 1W, 1M, 3M, 6M, 1Y, YTD, Max.
 

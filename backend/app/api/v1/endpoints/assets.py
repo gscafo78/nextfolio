@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -7,6 +9,8 @@ from app.models.user import User
 from app.schemas.asset import AssetCreate, AssetLookupOut, AssetOut, AssetSearch, AssetUpdate
 from app.services.asset import create_asset, get_asset_by_id, search_assets, update_asset
 from app.services.market_data.enricher import enrich_asset
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/assets", tags=["assets"])
 
@@ -61,7 +65,14 @@ async def create(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(get_current_user),
 ):
-    return await create_asset(db, body)
+    asset = await create_asset(db, body)
+    # storico prezzi subito (l'EOD serale scarica solo l'ultimo mese): serve a grafici e performance
+    try:
+        from app.tasks.prices import backfill_asset_history
+        backfill_asset_history.delay(asset.id, "5y")
+    except Exception as e:  # broker non raggiungibile: lo storico arriverà col backfill manuale
+        logger.warning("backfill storico non avviato per %s: %s", asset.symbol, e)
+    return asset
 
 
 @router.post("/{asset_id}/enrich", response_model=AssetOut)

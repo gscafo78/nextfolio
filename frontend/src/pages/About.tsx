@@ -19,7 +19,7 @@ const CHANGELOG: Array<{
   sections: Array<{ type: "added" | "fixed" | "changed"; items: string[] }>;
 }> = [
   {
-    version: "1.23.1",
+    version: "1.23.2",
     date: "2026-11-20",
     sections: [
       {

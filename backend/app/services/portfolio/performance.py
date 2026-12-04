@@ -20,6 +20,9 @@ Algoritmo (``compute_performance``, funzione pura e testabile):
    proventi inclusi (total return).
 5. Rendimenti con base molto piccola (primi giorni) restano nel TWRR ma sono
    marcati come non affidabili e non entrano nelle metriche di rischio.
+6. Prezzi live (``live_eur``, opzionale): nei giorni feriali il punto di oggi si
+   valuta ai prezzi correnti, non all'ultimo close salvato (che è quello di ieri
+   fino all'EOD delle 18:30). Così il valore finale coincide con la Dashboard.
 
 I prezzi in ``price_history`` sono già in EUR (conversione FX al salvataggio,
 v1.9.2): non vanno moltiplicati per il cambio delle transazioni.
@@ -159,6 +162,7 @@ def compute_performance(
     price_map: dict[int, dict[date, float]],
     period: str = "1y",
     today: date | None = None,
+    live_eur: dict[int, float] | None = None,
 ) -> PerformanceOut:
     if not transactions:
         return PerformanceOut(period=period, twrr_pct=0.0, series=[])
@@ -167,6 +171,11 @@ def compute_performance(
     txs = sorted(transactions, key=lambda t: (t.date, t.id))
     earliest_tx = txs[0].date
     start_date, end_date, requested_start = _resolve_period_full(period, earliest_tx, today)
+    if live_eur and end_date == today and today.weekday() < 5:
+        price_map = {aid: dict(p) for aid, p in price_map.items()}
+        for aid, px in live_eur.items():
+            if px is not None and px > 0:
+                price_map.setdefault(aid, {})[today] = px
     book = _PriceBook(price_map)
 
     # ── Apertura ─────────────────────────────────────────────────────────────
@@ -278,7 +287,9 @@ async def get_portfolio_performance(
     db: AsyncSession,
     transactions: list[Transaction],
     period: str = "1y",
+    live_eur: dict[int, float] | None = None,
 ) -> PerformanceOut:
+    """``live_eur``: prezzi correnti in EUR per asset (vedi punto 6 del modulo)."""
     if not transactions:
         return PerformanceOut(period=period, twrr_pct=0.0, series=[])
 
@@ -303,4 +314,4 @@ async def get_portfolio_performance(
             continue
         price_map.setdefault(asset_id, {})[d] = close
 
-    return compute_performance(transactions, price_map, period)
+    return compute_performance(transactions, price_map, period, live_eur=live_eur)

@@ -508,6 +508,17 @@ async def get_intraday(
     return IntradayOut(date=day, interval_minutes=interval, **series)
 
 
+async def _live_eur(db: AsyncSession, transactions) -> dict[int, float]:
+    """Prezzi correnti in EUR delle posizioni aperte (cache prezzi, come la Dashboard)."""
+    open_ids = [aid for aid, p in calculate_positions(transactions).items() if p.quantity > 1e-9]
+    if not open_ids:
+        return {}
+    result = await db.execute(select(Asset).where(Asset.id.in_(open_ids)))
+    price_map = await _fetch_prices_parallel(db, {a.id: a for a in result.scalars()})
+    return {aid: d["price"] * d.get("exchange_rate", 1.0)
+            for aid, d in price_map.items() if d and d.get("price") is not None}
+
+
 @router.get("/performance", response_model=PerformanceOut)
 async def get_performance(
     period: str = Query("1y", pattern=r"^(today|wtd|mtd|ytd|1w|1m|3m|6m|1y|3y|max|\d{4})$"),
@@ -521,7 +532,7 @@ async def get_performance(
     transactions = await _load_all_transactions(db, current_user.id)
     if account_id is not None:
         transactions = [tx for tx in transactions if tx.account_id == account_id]
-    result = await get_portfolio_performance(db, transactions, period)
+    result = await get_portfolio_performance(db, transactions, period, live_eur=await _live_eur(db, transactions))
     await set_cached_perf(current_user.id, period, account_id, result.model_dump(mode="json"))
     return result
 
