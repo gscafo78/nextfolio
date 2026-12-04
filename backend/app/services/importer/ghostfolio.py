@@ -194,7 +194,7 @@ async def preview(raw: dict, db: AsyncSession, user_id: int) -> dict:
         if not db_match and not is_uuid:
             q = sym.split(".")[0].upper()
             suggestions = [
-                {"id": a.id, "symbol": a.symbol, "name": a.name, "type": a.type.value}
+                {"id": a.id, "symbol": a.symbol, "name": a.name, "type": getattr(a.type, "value", a.type)}
                 for a in db_assets
                 if q in a.symbol.upper() or q in a.name.upper()
             ][:3]
@@ -211,7 +211,7 @@ async def preview(raw: dict, db: AsyncSession, user_id: int) -> dict:
             "tx_types": list(types_by_symbol[sym]),
             "suggested_type": suggested_type,
             "suggested_exchange": suggested_exchange,
-            "db_match": {"id": db_match.id, "symbol": db_match.symbol, "name": db_match.name, "type": db_match.type.value} if db_match else None,
+            "db_match": {"id": db_match.id, "symbol": db_match.symbol, "name": db_match.name, "type": getattr(db_match.type, "value", db_match.type)} if db_match else None,
             "suggestions": suggestions,
         })
 

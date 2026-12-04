@@ -92,7 +92,7 @@ async def delete(
         entity_id=tx_id,
         detail={
             "asset": tx.asset.symbol if tx.asset else None,
-            "type": tx.type.value,
+            "type": getattr(tx.type, "value", tx.type),
             "date": tx.date.isoformat(),
             "quantity": tx.quantity,
         },
