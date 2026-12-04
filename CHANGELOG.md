@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.20.2] — 2026-12-04
+### Fixed
+- **Impossibile cancellare una transazione** (errore 500, la transazione restava): la registrazione nel log di audit leggeva `tx.type.value`, ma il tipo arriva dal DB come stringa. Stesso difetto corretto nell'anteprima dell'import Ghostfolio. Aggiunto test di regressione sulla cancellazione via API
+
+---
+
 ## [1.20.1] — 2026-12-02
 ### Changed
 - **Grafico «Oggi» della Dashboard con ascisse 09:00–18:00** (era 06:00–20:00), tacche ogni ora. Anche la curva usa solo i punti in questa finestra; dopo le 18:00 l'ultimo punto (18:00) mostra il valore live
