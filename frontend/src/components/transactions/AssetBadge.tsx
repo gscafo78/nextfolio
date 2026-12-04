@@ -1,15 +1,17 @@
 import type { AssetType, Exchange } from "@/services/transactions";
 
-export const TYPE_LABELS: Record<AssetType, string> = {
-  STOCK: "Azione",
+// Etichette dei tipi in inglese in tutta l'app (indipendenti dalla lingua)
+export const TYPE_LABELS: Record<string, string> = {
+  STOCK: "Stock",
   ETF: "ETF",
-  BOND: "Obbligazione",
+  BOND: "Bond",
   CRYPTO: "Crypto",
   COMMODITY: "Commodity",
   REIT: "REIT",
+  OTHER: "Other",
 };
 
-const TYPE_COLORS: Record<AssetType, string> = {
+const TYPE_COLORS: Record<string, string> = {
   STOCK: "bg-blue-100 text-blue-700",
   ETF: "bg-green-100 text-green-700",
   BOND: "bg-yellow-100 text-yellow-700",

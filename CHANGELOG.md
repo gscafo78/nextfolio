@@ -5,6 +5,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.23.1] — 2026-12-04
+### Changed
+- Dashboard → posizioni: la colonna **Nome** viene prima di **Tipo** (aperte e chiuse; su mobile il tipo segue il simbolo)
+- **Etichette dei tipi di titolo in inglese in tutta l'app**, in ogni lingua: Stock, ETF, Bond, Crypto, Commodity, REIT, Other (badge, finestra di modifica del titolo, Performance, prompt AI). Le *asset class* di allocazione/X-Ray (Azioni, Obbligazioni, Monetario…) restano tradotte
+
+---
+
 ## [1.23.0] — 2026-12-04
 ### Added
 - **Dashboard → posizioni: colonna Tipo** (ETF, Obbligazione, Azione, …) nelle posizioni aperte e chiuse, anche nell'elenco mobile

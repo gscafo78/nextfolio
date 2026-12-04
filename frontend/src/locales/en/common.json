@@ -294,9 +294,9 @@
       "INTEREST": "Interest"
     },
     "assetTypes": {
-      "STOCK": "Stocks",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Bonds",
+      "BOND": "Bond",
       "CRYPTO": "Crypto",
       "COMMODITY": "Commodity",
       "REIT": "REIT"
@@ -858,11 +858,11 @@
     "assetType": "Asset type",
     "allAssetTypes": "All types",
     "assetTypes": {
-      "STOCK": "Stocks",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Bonds",
+      "BOND": "Bond",
       "CRYPTO": "Crypto",
-      "COMMODITY": "Commodities",
+      "COMMODITY": "Commodity",
       "REIT": "REIT",
       "OTHER": "Other"
     },

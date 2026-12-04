@@ -294,11 +294,11 @@
       "INTEREST": "Zinsen"
     },
     "assetTypes": {
-      "STOCK": "Aktien",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Anleihen",
-      "CRYPTO": "Krypto",
-      "COMMODITY": "Rohstoffe",
+      "BOND": "Bond",
+      "CRYPTO": "Crypto",
+      "COMMODITY": "Commodity",
       "REIT": "REIT"
     },
     "periods": {
@@ -858,13 +858,13 @@
     "assetType": "Anlageklasse",
     "allAssetTypes": "Alle Klassen",
     "assetTypes": {
-      "STOCK": "Aktien",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Anleihen",
-      "CRYPTO": "Krypto",
-      "COMMODITY": "Rohstoffe",
+      "BOND": "Bond",
+      "CRYPTO": "Crypto",
+      "COMMODITY": "Commodity",
       "REIT": "REIT",
-      "OTHER": "Sonstige"
+      "OTHER": "Other"
     },
     "includeValues": "EUR-Beträge einbeziehen",
     "includeValuesHint": "Wenn deaktiviert, werden nur Gewichtungen und Prozentsätze geteilt (im Zen-Modus standardmäßig deaktiviert).",

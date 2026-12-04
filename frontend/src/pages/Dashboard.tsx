@@ -633,7 +633,7 @@ export function Dashboard() {
                     <span>{t("dashboard.sortBy")}</span>
                     <select value={sortField} onChange={(e) => handleSort(e.target.value as SortField)}
                       className="border border-gray-200 rounded-md px-2 py-1 bg-white text-gray-700">
-                      {(["type", "name", "first", "qty", "value", "allocation", "change", "performance"] as SortField[]).map((f) => (
+                      {(["name", "type", "first", "qty", "value", "allocation", "change", "performance"] as SortField[]).map((f) => (
                         <option key={f} value={f}>{t(SORT_LABELS[f])}</option>
                       ))}
                     </select>
@@ -669,8 +669,8 @@ export function Dashboard() {
                               <div className="min-w-0 flex-1 mr-4">
                                 <div className="font-medium text-gray-900 truncate text-sm">{pos.name}</div>
                                 <div className="text-xs text-gray-400 mt-0.5 flex items-center gap-1.5">
-                                  <AssetBadge type={pos.asset_type as AssetType} />
                                   <span>{pos.symbol}{alloc != null ? ` · ${alloc.toFixed(1)}%` : ""}</span>
+                                  <AssetBadge type={pos.asset_type as AssetType} />
                                 </div>
                               </div>
                               <div className="flex-shrink-0 text-right">
@@ -698,8 +698,8 @@ export function Dashboard() {
                   <table className="hidden md:table w-full text-sm">
                     <thead>
                       <tr className="border-b border-gray-50 bg-gray-50/50 text-left">
-                        <SortTh field="type" current={sortField} dir={sortDir} onSort={handleSort} className="pl-5">{t("common.type")}</SortTh>
-                        <SortTh field="name" current={sortField} dir={sortDir} onSort={handleSort}>{t("common.name")}</SortTh>
+                        <SortTh field="name" current={sortField} dir={sortDir} onSort={handleSort} className="pl-5">{t("common.name")}</SortTh>
+                        <SortTh field="type" current={sortField} dir={sortDir} onSort={handleSort}>{t("common.type")}</SortTh>
                         <SortTh field="first" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.firstActivity")}</SortTh>
                         <SortTh field="qty" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.qty")}</SortTh>
                         <SortTh field="value" current={sortField} dir={sortDir} onSort={handleSort} className="text-right">{t("dashboard.value")}</SortTh>
@@ -741,8 +741,8 @@ export function Dashboard() {
                   <table className="w-full text-sm min-w-[700px]">
                     <thead>
                       <tr className="border-b border-gray-50 bg-gray-50/50 text-left">
-                        <SortTh field="type" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="pl-5">{t("common.type")}</SortTh>
-                        <SortTh field="name" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort}>{t("common.name")}</SortTh>
+                        <SortTh field="name" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="pl-5">{t("common.name")}</SortTh>
+                        <SortTh field="type" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort}>{t("common.type")}</SortTh>
                         <SortTh field="first" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("dashboard.firstActivity")}</SortTh>
                         <SortTh field="last" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("dashboard.lastActivity")}</SortTh>
                         <SortTh field="invested" current={closedSort.f} dir={closedSort.d} onSort={handleClosedSort} className="text-right">{t("transactions.invested")}</SortTh>
@@ -754,11 +754,11 @@ export function Dashboard() {
                     <tbody className="divide-y divide-gray-50">
                       {sortedClosed.map(({ asset, firstDate, lastDate, totalBought, totalSold, pnl, pnlPct }) => (
                         <tr key={asset.id} className="hover:bg-gray-50/70 transition-colors">
-                          <td className="pl-5 pr-2 py-3.5 whitespace-nowrap"><AssetBadge type={asset.type} /></td>
-                          <td className="px-4 py-3.5">
+                          <td className="pl-5 pr-4 py-3.5">
                             <div className="font-medium text-gray-900 truncate max-w-[220px]">{asset.name}</div>
                             <div className="text-xs text-gray-400 mt-0.5">{asset.symbol}</div>
                           </td>
+                          <td className="px-4 py-3.5 whitespace-nowrap"><AssetBadge type={asset.type} /></td>
                           <td className="px-4 py-3.5 text-right text-xs text-gray-400">
                             {firstDate ? new Date(firstDate).toLocaleDateString(getIntlLocale(i18n.language)) : "—"}
                           </td>
@@ -857,12 +857,12 @@ function DesktopHoldingRow({
       onTouchEnd={lp.onTouchEnd}
       onTouchMove={lp.onTouchMove}
     >
-      <td className="pl-5 pr-2 py-3.5 whitespace-nowrap">
-        <AssetBadge type={pos.asset_type as AssetType} />
-      </td>
-      <td className="px-4 py-3.5">
+      <td className="pl-5 pr-4 py-3.5">
         <div className="font-medium text-gray-900 dark:text-slate-100 truncate max-w-[220px]">{pos.name}</div>
         <div className="text-xs text-gray-400 mt-0.5">{pos.symbol}</div>
+      </td>
+      <td className="px-4 py-3.5 whitespace-nowrap">
+        <AssetBadge type={pos.asset_type as AssetType} />
       </td>
       <td className="px-4 py-3.5 text-right text-xs text-gray-400">
         {dateStr ? new Date(dateStr).toLocaleDateString(locale) : "—"}

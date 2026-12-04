@@ -44,13 +44,13 @@ interface WeightedCountry { code: string; name: string; weight: number }
 // ── Constants ────────────────────────────────────────────────────────────────
 
 const ASSET_TYPES: { value: AssetType; label: string }[] = [
-  { value: "STOCK", label: "Azione" },
+  { value: "STOCK", label: "Stock" },
   { value: "ETF", label: "ETF" },
-  { value: "BOND", label: "Obbligazione" },
+  { value: "BOND", label: "Bond" },
   { value: "CRYPTO", label: "Crypto" },
   { value: "COMMODITY", label: "Commodity" },
   { value: "REIT", label: "REIT" },
-  { value: "OTHER", label: "Altro" },
+  { value: "OTHER", label: "Other" },
 ];
 
 const EXCHANGES: { value: Exchange; label: string }[] = [

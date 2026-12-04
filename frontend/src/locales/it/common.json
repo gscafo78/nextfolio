@@ -294,9 +294,9 @@
       "INTEREST": "Interesse"
     },
     "assetTypes": {
-      "STOCK": "Azioni",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Obbligazioni",
+      "BOND": "Bond",
       "CRYPTO": "Crypto",
       "COMMODITY": "Commodity",
       "REIT": "REIT"
@@ -858,13 +858,13 @@
     "assetType": "Tipo di asset",
     "allAssetTypes": "Tutti i tipi",
     "assetTypes": {
-      "STOCK": "Azioni",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Obbligazioni",
+      "BOND": "Bond",
       "CRYPTO": "Crypto",
       "COMMODITY": "Commodity",
       "REIT": "REIT",
-      "OTHER": "Altro"
+      "OTHER": "Other"
     },
     "includeValues": "Includi importi in EUR",
     "includeValuesHint": "Se disattivato vengono condivisi solo pesi e percentuali (predefinito disattivato in Zen Mode).",

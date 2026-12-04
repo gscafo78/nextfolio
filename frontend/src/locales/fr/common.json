@@ -294,11 +294,11 @@
       "INTEREST": "Intérêt"
     },
     "assetTypes": {
-      "STOCK": "Actions",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Obligations",
+      "BOND": "Bond",
       "CRYPTO": "Crypto",
-      "COMMODITY": "Matières premières",
+      "COMMODITY": "Commodity",
       "REIT": "REIT"
     },
     "periods": {
@@ -858,13 +858,13 @@
     "assetType": "Type d'actif",
     "allAssetTypes": "Tous les types",
     "assetTypes": {
-      "STOCK": "Actions",
+      "STOCK": "Stock",
       "ETF": "ETF",
-      "BOND": "Obligations",
+      "BOND": "Bond",
       "CRYPTO": "Crypto",
-      "COMMODITY": "Matières premières",
+      "COMMODITY": "Commodity",
       "REIT": "REIT",
-      "OTHER": "Autre"
+      "OTHER": "Other"
     },
     "includeValues": "Inclure les montants en EUR",
     "includeValuesHint": "Si désactivé, seuls les pondérations et pourcentages sont partagés (désactivé par défaut en mode Zen).",
