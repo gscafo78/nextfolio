@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.27.1] — 2026-12-17
+### Fixed
+- **Smartphone: Depositi e Previdenza non erano raggiungibili.** Il pulsante «Altro» nella barra in basso apre tutte le pagine che non hanno una scheda fissa (Depositi, Previdenza, Fiscale, Dividendi, X-Ray, Watchlist, Pianifica, AI, Avvisi, Importa, Impostazioni e, per il superadmin, Amministrazione)
+
+---
+
 ## [1.27.0] — 2026-12-17
 ### Added
 - **Conto deposito: data di decorrenza del tasso e storico.** Campo «Valido dal» (anche passato, per i periodi non ancora accreditati, o futuro per un cambio annunciato), elenco dei tassi con eliminazione di quelli inseriti per errore

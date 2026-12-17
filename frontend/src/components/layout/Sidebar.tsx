@@ -1,45 +1,13 @@
 import { NavLink } from "react-router-dom";
-import {
-  BarChart2,
-  ArrowLeftRight,
-  TrendingUp,
-  PieChart,
-  Calculator,
-  Bell,
-  Upload,
-  ShieldCheck,
-  Coins,
-  ScanSearch,
-  Eye,
-  Sparkles,
-  Compass,
-  PiggyBank,
-  Building2,
-} from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import logo from "@/assets/logo.svg";
+import { NAV_ITEMS } from "./navItems";
 
 export function Sidebar() {
   const { t } = useTranslation();
   const { isSuperAdmin } = useAuth();
-
-  const navItems = [
-    { to: "/", label: t("nav.dashboard"), icon: BarChart2 },
-    { to: "/transazioni", label: t("nav.transactions"), icon: ArrowLeftRight },
-    { to: "/performance", label: t("nav.performance"), icon: TrendingUp },
-    { to: "/allocazione", label: t("nav.allocation"), icon: PieChart },
-    { to: "/depositi", label: t("nav.deposits"), icon: PiggyBank },
-    { to: "/previdenza", label: t("nav.pension"), icon: Building2 },
-    { to: "/fiscale", label: t("nav.tax"), icon: Calculator },
-    { to: "/dividendi", label: t("nav.dividends"), icon: Coins },
-    { to: "/xray",      label: t("nav.xray"),      icon: ScanSearch },
-    { to: "/watchlist", label: t("nav.watchlist"), icon: Eye },
-    { to: "/pianifica", label: t("nav.planning"), icon: Compass },
-    { to: "/ai",        label: t("nav.ai"),        icon: Sparkles },
-    { to: "/alert", label: t("nav.alerts"), icon: Bell },
-    { to: "/import", label: t("nav.import"), icon: Upload },
-  ];
 
   return (
     <aside className="hidden md:flex w-64 min-h-screen bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-700 flex-col">
@@ -48,7 +16,7 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 px-3 py-4 space-y-1">
-        {navItems.map(({ to, label, icon: Icon }) => (
+        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -62,7 +30,7 @@ export function Sidebar() {
             }
           >
             <Icon className="w-4 h-4 flex-shrink-0" />
-            {label}
+            {t(label)}
           </NavLink>
         ))}
         {isSuperAdmin && (

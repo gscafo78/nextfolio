@@ -33,6 +33,8 @@ export function useSwipeNavigation(routes: string[]) {
       startX.current = null;
       startY.current = null;
 
+      // Fuori dalle schede fisse (es. pagine di «Altro») lo swipe non naviga
+      if (currentIndex < 0) return;
       // Ignora gesti prevalentemente verticali (scroll)
       if (Math.abs(dy) > SWIPE_MAX_Y) return;
       // Ignora gesti troppo corti
