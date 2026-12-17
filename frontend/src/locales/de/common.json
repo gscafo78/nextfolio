@@ -16,7 +16,9 @@
     "xray": "X-Ray",
     "watchlist": "Watchlist",
     "ai": "KI",
-    "planning": "Planen"
+    "planning": "Planen",
+    "deposits": "Festgeld",
+    "pension": "Vorsorge"
   },
   "about": {
     "title": "Über Nextfolio",
@@ -161,7 +163,8 @@
       "MAX": "Max"
     },
     "cash": "Liquidität",
-    "netWorth": "Vermögen"
+    "netWorth": "Vermögen",
+    "pension": "Vorsorge"
   },
   "transactions": {
     "title": "Transaktionen",
@@ -623,7 +626,8 @@
       "BANK": "Bank",
       "CRYPTO": "Krypto",
       "PENSION": "Altersvorsorge",
-      "OTHER": "Sonstiges"
+      "OTHER": "Sonstiges",
+      "DEPOSIT": "Einlagenkonto"
     },
     "cash": {
       "label": "Liquidität",
@@ -635,7 +639,10 @@
       "amount": "Kontostand ({{currency}})",
       "date": "Datum",
       "hint": "Der Kontostand mit dem neuesten Datum ist der aktuelle; ein neuer Stand am selben Datum ersetzt den vorherigen. Liquidität zählt zu Vermögen, Allokation und X-Ray-Liquiditätsreserve, nicht zur Rendite.",
-      "saveError": "Kontostand konnte nicht gespeichert werden."
+      "saveError": "Kontostand konnte nicht gespeichert werden.",
+      "locked": "gebunden",
+      "manageDeposit": "Einlage verwalten",
+      "managePension": "Pensionsfonds verwalten"
     }
   },
   "tools": {
@@ -1172,5 +1179,104 @@
     "lastChecked": "Letzte Prüfung: {{date}}",
     "lastEmail": "letzte E-Mail: {{date}}",
     "alreadyNotified": "Hinweis bereits gesendet"
+  },
+  "deposits": {
+    "title": "Einlagenkonten",
+    "empty": "Du hast noch kein Einlagenkonto.",
+    "createAccount": "Lege in den Einstellungen ein „Einlagenkonto“ an",
+    "configureFirst": "Lege Zinssatz und Auszahlungsrhythmus fest.",
+    "total": "Gesamt",
+    "free": "Verfügbar",
+    "locked": "Gebunden",
+    "accrued": "Aufgelaufen (netto)",
+    "gross": "Brutto",
+    "tax": "Quellensteuer",
+    "duty": "Stempelsteuer",
+    "net": "Netto",
+    "period": "Zeitraum",
+    "paid": "Gutgeschrieben",
+    "grossRate": "Bruttozinssatz p. a. (%)",
+    "taxRate": "Quellensteuer (%)",
+    "frequency": "Zinsgutschrift",
+    "accrualStart": "Zinsen berechnen ab",
+    "stampDuty": "Ich trage die Stempelsteuer von 0,20 %",
+    "settingsHint": "Ein neuer Zinssatz gilt ab heute. Gutgeschriebene Zeiträume werden nicht neu berechnet. Enthält der Saldo schon Zinsen, lass das heutige Datum stehen.",
+    "amount": "Betrag",
+    "pay": "Einzahlen",
+    "withdraw": "Abheben",
+    "startDate": "Beginn",
+    "endDate": "Fälligkeit",
+    "redeemable": "Vorzeitig kündbar",
+    "earlyRate": "Zinssatz bei Kündigung (%)",
+    "lockFunds": "Festlegen",
+    "redeem": "Kündigen ({{rate}})",
+    "redeemConfirm": "Heute kündigen? Die Zinsen werden zum reduzierten Satz neu berechnet.",
+    "deleteConfirm": "Festlegung löschen? Das Kapital wird wieder verfügbar.",
+    "history": "Gutgeschriebene Zinsen ({{count}})",
+    "error": "Vorgang fehlgeschlagen.",
+    "payout": {
+      "MONTHLY": "Monatlich",
+      "ANNUAL": "Jährlich",
+      "AT_MATURITY": "Bei Fälligkeit"
+    },
+    "status": {
+      "MATURED": "Fällig",
+      "REDEEMED": "Gekündigt"
+    },
+    "actions": {
+      "movement": "Ein-/Auszahlen",
+      "lock": "Neue Festlegung",
+      "settings": "Einrichten"
+    }
+  },
+  "pension": {
+    "title": "Pensionsfonds Cometa",
+    "value": "Wert",
+    "paid": "Eingezahlt",
+    "gain": "Gewinn",
+    "xirr": "Jahresrendite (XIRR)",
+    "separate": "Der Pensionsfonds zählt nur zum Nettovermögen, nicht zu Rendite und Allokation des Portfolios.",
+    "compartment": "Teilfonds",
+    "source": "Quelle",
+    "quotas": "Anteile",
+    "amount": "Betrag (€)",
+    "quote": "Anteilswert",
+    "asOf": "Stand {{date}}",
+    "add": "Hinzufügen",
+    "newEntry": "Neue Buchung",
+    "formHint": "Übernimm Anteile und Betrag aus dem Cometa-Mitgliederbereich. Ein Wechsel braucht zwei Buchungen: Ausgang und Eingang.",
+    "createAccount": "Lege in den Einstellungen ein Vorsorgekonto an",
+    "byYear": "Einzahlungen pro Jahr",
+    "deleteConfirm": "Buchung löschen?",
+    "refresh": "Anteilswerte aktualisieren",
+    "manualQuote": "Manuell eingeben",
+    "month": "Monat",
+    "quoteSource": "Monatswerte von cometafondo.it, täglich geprüft.",
+    "refreshFailed": "Nicht lesbar: {{list}}. Die bisherigen Werte bleiben.",
+    "error": "Vorgang fehlgeschlagen.",
+    "kinds": {
+      "CONTRIBUTION": "Einzahlung",
+      "WITHDRAWAL": "Entnahme / Vorschuss",
+      "SWITCH_IN": "Wechsel hinein",
+      "SWITCH_OUT": "Wechsel hinaus",
+      "FEE": "Gebühren"
+    },
+    "sources": {
+      "EMPLOYEE": "Mitglied",
+      "EMPLOYER": "Arbeitgeber",
+      "TFR": "Abfertigung (TFR)",
+      "VOLUNTARY": "Freiwillig",
+      "OTHER": "Sonstiges"
+    },
+    "import": {
+      "title": "Operationsübersicht importieren",
+      "choose": "PDF- oder XLS-Datei wählen",
+      "hint": "Aus dem Cometa-Mitgliederbereich. Die Datei wird nicht gespeichert.",
+      "summary": "Neu: {{added}} · vorhanden: {{existing}} · nicht importierbar: {{skipped}}",
+      "present": "vorhanden",
+      "missing": "neu",
+      "confirm": "{{count}} Buchungen importieren",
+      "done": "{{count}} Buchungen importiert."
+    }
   }
 }

@@ -195,7 +195,7 @@ def accounts_table(s: Snapshot, with_values: bool) -> str:
             _pct(values[acc.id] / total * 100 if total > 0 else None),
         ]
         if with_values:
-            r += [round(pos_value, 2), round(b.balance, 2) if b else None, round(pos_value * WEALTH_TAX_RATE, 2)]
+            r += [round(pos_value, 2), round(b.balance + b.locked, 2) if b else None, round(pos_value * WEALTH_TAX_RATE, 2)]
         rows.append(r)
     note = (
         "\n\nImposta patrimoniale stimata sul valore corrente delle posizioni (il calcolo ufficiale usa il valore al "

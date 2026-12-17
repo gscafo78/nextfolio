@@ -12,6 +12,7 @@ class AccountType(str, Enum):
     BANK = "BANK"
     CRYPTO = "CRYPTO"
     PENSION = "PENSION"
+    DEPOSIT = "DEPOSIT"       # conto deposito (interessi e vincoli)
     OTHER = "OTHER"
 
 

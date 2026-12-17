@@ -15,6 +15,7 @@ from datetime import date
 from app.schemas.portfolio import AllocationOut, PositionOut, XRayResponse
 from app.services.portfolio.allocation import calculate_allocation
 from app.services.portfolio.positions import Lot, PositionCalc
+from app.services.cash import liquid_cash_eur
 from app.services.portfolio.xray import compute_xray
 
 
@@ -95,7 +96,7 @@ def _evaluate(snapshot, positions, info, price_eur, account_values, cash, maturi
     xray = compute_xray(
         positions=_positions_out(positions, info, price_eur), allocation=alloc,
         transactions=snapshot.transactions, total_value=invest + cash_eur,
-        asset_info=info, maturities=maturities, today=today, cash_eur=cash_eur,
+        asset_info=info, maturities=maturities, today=today, cash_eur=liquid_cash_eur(cash),
     )
     return alloc, xray, invest + cash_eur
 
@@ -163,10 +164,11 @@ def simulate(
             if target is None:
                 warnings.append(f"{it.name}: nessuna liquidità registrata da cui prelevare {spend:.2f} €.")
                 continue
-            if target.value_eur < spend - 0.005:
+            spendable = target.value_eur - target.locked_strict_eur
+            if spendable < spend - 0.005:
                 warnings.append(
                     f"{it.name}: liquidità insufficiente sul conto {target.account_name} "
-                    f"({target.value_eur:.2f} € disponibili, servono {spend:.2f} €)."
+                    f"({spendable:.2f} € disponibili, servono {spend:.2f} €)."
                 )
             ratio = target.balance / target.value_eur if target.value_eur else 1.0
             target.value_eur -= spend

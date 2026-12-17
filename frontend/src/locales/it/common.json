@@ -16,7 +16,9 @@
     "xray": "X-Ray",
     "watchlist": "Watchlist",
     "ai": "AI",
-    "planning": "Pianifica"
+    "planning": "Pianifica",
+    "deposits": "Depositi",
+    "pension": "Previdenza"
   },
   "about": {
     "title": "Informazioni sull'app",
@@ -161,7 +163,8 @@
       "MAX": "Max"
     },
     "cash": "Liquidità",
-    "netWorth": "Patrimonio"
+    "netWorth": "Patrimonio",
+    "pension": "Previdenza"
   },
   "transactions": {
     "title": "Transazioni",
@@ -623,7 +626,8 @@
       "BANK": "Banca",
       "CRYPTO": "Crypto",
       "PENSION": "Previdenza",
-      "OTHER": "Altro"
+      "OTHER": "Altro",
+      "DEPOSIT": "Conto deposito"
     },
     "cash": {
       "label": "Liquidità",
@@ -635,7 +639,10 @@
       "amount": "Saldo ({{currency}})",
       "date": "Data",
       "hint": "Il saldo con la data più recente è quello corrente; un nuovo saldo nella stessa data sostituisce il precedente. La liquidità entra nel patrimonio, nell'allocazione e nella riserva di liquidità X-Ray, non nel rendimento.",
-      "saveError": "Impossibile salvare il saldo."
+      "saveError": "Impossibile salvare il saldo.",
+      "locked": "vincolati",
+      "manageDeposit": "Gestisci deposito",
+      "managePension": "Gestisci fondo pensione"
     }
   },
   "tools": {
@@ -1172,5 +1179,104 @@
     "lastChecked": "Ultimo controllo: {{date}}",
     "lastEmail": "ultima email: {{date}}",
     "alreadyNotified": "avviso già inviato"
+  },
+  "deposits": {
+    "title": "Conti deposito",
+    "empty": "Non hai ancora un conto deposito.",
+    "createAccount": "Crea un conto di tipo «Conto deposito» nelle Impostazioni",
+    "configureFirst": "Imposta tasso e periodicità per iniziare.",
+    "total": "Totale",
+    "free": "Saldo libero",
+    "locked": "Vincolato",
+    "accrued": "Maturato netto",
+    "gross": "Lordo",
+    "tax": "Ritenuta",
+    "duty": "Bollo",
+    "net": "Netto",
+    "period": "Periodo",
+    "paid": "Accreditato",
+    "grossRate": "Tasso lordo annuo (%)",
+    "taxRate": "Ritenuta (%)",
+    "frequency": "Accredito interessi",
+    "accrualStart": "Calcola interessi dal",
+    "stampDuty": "Imposta di bollo 0,20% a mio carico",
+    "settingsHint": "Un tasso diverso vale da oggi. I periodi già accreditati non vengono ricalcolati. Se il saldo attuale include già gli interessi, lascia la data di oggi.",
+    "amount": "Importo",
+    "pay": "Versa",
+    "withdraw": "Preleva",
+    "startDate": "Inizio",
+    "endDate": "Scadenza",
+    "redeemable": "Svincolabile",
+    "earlyRate": "Tasso se svincolato (%)",
+    "lockFunds": "Vincola",
+    "redeem": "Svincola ({{rate}})",
+    "redeemConfirm": "Svincolare oggi? Gli interessi vengono ricalcolati al tasso ridotto.",
+    "deleteConfirm": "Eliminare questo vincolo? Il capitale torna nel saldo libero.",
+    "history": "Interessi accreditati ({{count}})",
+    "error": "Operazione non riuscita.",
+    "payout": {
+      "MONTHLY": "Mensile",
+      "ANNUAL": "Annuale",
+      "AT_MATURITY": "Alla scadenza"
+    },
+    "status": {
+      "MATURED": "Scaduto",
+      "REDEEMED": "Svincolato"
+    },
+    "actions": {
+      "movement": "Versa / Preleva",
+      "lock": "Nuovo vincolo",
+      "settings": "Configura"
+    }
+  },
+  "pension": {
+    "title": "Fondo pensione Cometa",
+    "value": "Valore",
+    "paid": "Versato",
+    "gain": "Guadagno",
+    "xirr": "Rendimento annuo (XIRR)",
+    "separate": "Il fondo pensione entra solo nel patrimonio netto, non nel rendimento e nell'allocazione del portafoglio.",
+    "compartment": "Comparto",
+    "source": "Fonte",
+    "quotas": "Quote",
+    "amount": "Importo (€)",
+    "quote": "Valore quota",
+    "asOf": "al {{date}}",
+    "add": "Aggiungi",
+    "newEntry": "Nuovo movimento",
+    "formHint": "Riporta quote e importo come nell'area riservata Cometa. Uno switch si inserisce con due movimenti: uscita da un comparto ed entrata nell'altro.",
+    "createAccount": "Crea un conto di tipo «Previdenza» nelle Impostazioni",
+    "byYear": "Versamenti per anno",
+    "deleteConfirm": "Eliminare questo movimento?",
+    "refresh": "Aggiorna valori quota",
+    "manualQuote": "Inserisci a mano",
+    "month": "Mese",
+    "quoteSource": "Valori mensili da cometafondo.it, controllati ogni giorno.",
+    "refreshFailed": "Lettura non riuscita per: {{list}}. Restano i valori precedenti.",
+    "error": "Operazione non riuscita.",
+    "kinds": {
+      "CONTRIBUTION": "Versamento",
+      "WITHDRAWAL": "Prelievo / anticipazione",
+      "SWITCH_IN": "Switch in entrata",
+      "SWITCH_OUT": "Switch in uscita",
+      "FEE": "Spese"
+    },
+    "sources": {
+      "EMPLOYEE": "Aderente",
+      "EMPLOYER": "Azienda",
+      "TFR": "TFR",
+      "VOLUNTARY": "Volontario",
+      "OTHER": "Altro"
+    },
+    "import": {
+      "title": "Importa dettaglio operazioni",
+      "choose": "Scegli file PDF o XLS",
+      "hint": "Scaricato dall'area riservata Cometa. Il file non viene salvato.",
+      "summary": "Da inserire: {{added}} · già presenti: {{existing}} · non importabili: {{skipped}}",
+      "present": "già presente",
+      "missing": "nuovo",
+      "confirm": "Importa {{count}} movimenti",
+      "done": "Importati {{count}} movimenti."
+    }
   }
 }

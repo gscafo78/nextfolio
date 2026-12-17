@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Trash2, Building2, Coins, Landmark, Briefcase, HelpCircle, ShieldCheck, ShieldOff, Copy, Check, CheckCircle2, XCircle, Send, Wallet } from "lucide-react";
+import { Plus, Pencil, Trash2, Building2, Coins, Landmark, Briefcase, HelpCircle, ShieldCheck, ShieldOff, Copy, Check, CheckCircle2, XCircle, Send, Wallet, PiggyBank } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -14,6 +14,7 @@ import { accountService, type Account, type AccountType } from "@/services/trans
 import { authService } from "@/services/auth";
 import { adminService } from "@/services/admin";
 import { useAuth } from "@/hooks/useAuth";
+import { Link } from "react-router-dom";
 import { applyTheme, useZenMode, type ThemeMode } from "@/context/ThemeContext";
 import i18n from "@/i18n";
 
@@ -24,6 +25,7 @@ const ACCOUNT_TYPE_ICONS: Record<AccountType, { icon: React.ElementType; color: 
   BANK:      { icon: Landmark,  color: "bg-green-100 text-green-700" },
   CRYPTO:    { icon: Coins,     color: "bg-purple-100 text-purple-700" },
   PENSION:   { icon: Building2, color: "bg-orange-100 text-orange-700" },
+  DEPOSIT:   { icon: PiggyBank, color: "bg-teal-100 text-teal-700" },
   OTHER:     { icon: HelpCircle,color: "bg-gray-100 text-gray-600" },
 };
 
@@ -40,7 +42,7 @@ function AccountTypeBadge({ type }: { type: AccountType }) {
 
 const accountSchema = z.object({
   name:                  z.string().min(1, "Nome obbligatorio"),
-  type:                  z.enum(["BROKERAGE", "BANK", "CRYPTO", "PENSION", "OTHER"]),
+  type:                  z.enum(["BROKERAGE", "BANK", "DEPOSIT", "CRYPTO", "PENSION", "OTHER"]),
   broker:                z.string().optional(),
   url:                   z.string().url("URL non valido").optional().or(z.literal("")),
   currency:              z.string().length(3, "3 caratteri").default("EUR"),
@@ -50,7 +52,7 @@ const accountSchema = z.object({
 });
 type AccountFormData = z.infer<typeof accountSchema>;
 
-const ACCOUNT_TYPES_LIST = ["BROKERAGE", "BANK", "CRYPTO", "PENSION", "OTHER"] as const;
+const ACCOUNT_TYPES_LIST = ["BROKERAGE", "BANK", "DEPOSIT", "CRYPTO", "PENSION", "OTHER"] as const;
 
 function AccountForm({ initial, onSave, onCancel, loading }: {
   initial?: Partial<AccountFormData>;
@@ -291,6 +293,7 @@ function CashBalanceRow({ account }: { account: Account }) {
             <span>
               {t("settings.cash.label")}: <strong className="text-gray-800">{zenMode ? "•••••" : fmt(account.cash_balance)}</strong>
               {" "}{t("settings.cash.asOf", { date: fmtDate(account.cash_balance_date!) })}
+              {account.cash_locked > 0 && ` · ${t("settings.cash.locked")} ${zenMode ? "•••••" : fmt(account.cash_locked)}`}
             </span>
           ) : (
             <span className="text-gray-400">{t("settings.cash.none")}</span>
@@ -301,6 +304,12 @@ function CashBalanceRow({ account }: { account: Account }) {
           >
             {t("settings.cash.update")}
           </button>
+          {account.type === "PENSION" && (
+            <Link to="/previdenza" className="text-brand-600 hover:underline">{t("settings.cash.managePension")}</Link>
+          )}
+          {account.type === "DEPOSIT" && (
+            <Link to="/depositi" className="text-brand-600 hover:underline">{t("settings.cash.manageDeposit")}</Link>
+          )}
           {account.cash_balance != null && (
             <button className="text-gray-400 hover:text-gray-600 hover:underline" onClick={() => setShowHistory((v) => !v)}>
               {showHistory ? t("settings.cash.hideHistory") : t("settings.cash.history")}
@@ -821,7 +830,7 @@ export function Impostazioni() {
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {(["BROKERAGE", "BANK", "CRYPTO", "PENSION", "OTHER"] as AccountType[]).map((type) => {
+            {(["BROKERAGE", "BANK", "DEPOSIT", "CRYPTO", "PENSION", "OTHER"] as AccountType[]).map((type) => {
               const meta = ACCOUNT_TYPE_ICONS[type];
               const Icon = meta.icon;
               return (

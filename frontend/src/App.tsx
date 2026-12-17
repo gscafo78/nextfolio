@@ -26,6 +26,8 @@ const Admin        = lazy(() => import("@/pages/Admin").then((m) => ({ default: 
 const XRay         = lazy(() => import("@/pages/XRay").then((m) => ({ default: m.XRay })));
 const WatchlistPage = lazy(() => import("@/pages/Watchlist").then((m) => ({ default: m.Watchlist })));
 const AIPage       = lazy(() => import("@/pages/AI").then((m) => ({ default: m.AI })));
+const Depositi     = lazy(() => import("@/pages/Depositi").then((m) => ({ default: m.Depositi })));
+const Previdenza   = lazy(() => import("@/pages/Previdenza").then((m) => ({ default: m.Previdenza })));
 const PianificaPage = lazy(() => import("@/pages/Pianifica").then((m) => ({ default: m.Pianifica })));
 
 function PageSkeleton() {
@@ -75,6 +77,8 @@ export function App() {
               <Route path="watchlist"    element={<Suspense fallback={<PageSkeleton />}><WatchlistPage /></Suspense>} />
               <Route path="ai"           element={<Suspense fallback={<PageSkeleton />}><AIPage /></Suspense>} />
               <Route path="pianifica"    element={<Suspense fallback={<PageSkeleton />}><PianificaPage /></Suspense>} />
+              <Route path="depositi"     element={<Suspense fallback={<PageSkeleton />}><Depositi /></Suspense>} />
+              <Route path="previdenza"   element={<Suspense fallback={<PageSkeleton />}><Previdenza /></Suspense>} />
               <Route path="about"        element={<About />} />
             </Route>
           </Route>

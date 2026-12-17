@@ -1,10 +1,12 @@
 import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
+from app.models.pension import PensionEntry
 from app.models.user import User
 from app.schemas.account import AccountBalanceIn, AccountBalanceOut, AccountCreate, AccountOut, AccountUpdate
 from app.services.account import (
@@ -17,15 +19,22 @@ from app.services.account import (
 )
 from app.services.audit import DELETE_ACCOUNT, log_action
 from app.services.cash import balance_history, latest_balances, set_balance
+from app.services.deposit import active_locks
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
+
+
+async def _has_pension_entries(db: AsyncSession, account_id: int) -> bool:
+    stmt = select(PensionEntry.id).where(PensionEntry.account_id == account_id).limit(1)
+    return (await db.execute(stmt)).scalar_one_or_none() is not None
 
 
 class AccountOutWithStats(AccountOut):
     transaction_count: int
     cash_balance: float | None = None          # ultimo saldo, valuta del conto
     cash_balance_date: datetime.date | None = None
-    cash_balance_eur: float | None = None
+    cash_balance_eur: float | None = None      # liberi + vincolati
+    cash_locked: float = 0.0                   # vincolati (conto deposito), valuta del conto
 
 
 @router.get("", response_model=list[AccountOutWithStats])
@@ -45,6 +54,7 @@ async def list_accounts(
             cash_balance=b.balance if b else None,
             cash_balance_date=b.date if b else None,
             cash_balance_eur=round(b.value_eur, 2) if b else None,
+            cash_locked=round(b.locked, 2) if b else 0.0,
         ))
     return result
 
@@ -68,6 +78,11 @@ async def update(
     account = await get_account(db, account_id, current_user.id)
     if not account:
         raise HTTPException(404, "Conto non trovato")
+    if body.type and body.type != account.type:
+        if account_id in await active_locks(db, current_user.id):
+            raise HTTPException(409, "Il conto ha somme vincolate: chiudi prima i vincoli.")
+        if await _has_pension_entries(db, account_id):
+            raise HTTPException(409, "Il conto ha movimenti di previdenza: eliminali prima di cambiare tipo.")
     return await update_account(db, account, body)
 
 
@@ -86,6 +101,10 @@ async def delete(
             409,
             f"Il conto ha {tx_count} transazioni. Elimina prima le transazioni o spostale."
         )
+    if account_id in await active_locks(db, current_user.id):
+        raise HTTPException(409, "Il conto ha somme vincolate: chiudi prima i vincoli.")
+    if await _has_pension_entries(db, account_id):
+        raise HTTPException(409, "Il conto ha movimenti di previdenza: eliminali prima.")
     await log_action(
         db,
         user_id=current_user.id,

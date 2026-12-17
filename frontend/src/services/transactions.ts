@@ -3,7 +3,7 @@ import { api } from "./api";
 export type AssetType = "STOCK" | "ETF" | "BOND" | "CRYPTO" | "COMMODITY" | "REIT";
 export type Exchange = "MIL" | "EuroTLX" | "MOT" | "XETRA" | "NYSE" | "NASDAQ" | "CRYPTO" | "OTHER";
 export type TransactionType = "BUY" | "SELL" | "DIVIDEND" | "COUPON" | "FEE" | "INTEREST";
-export type AccountType = "BROKERAGE" | "BANK" | "CRYPTO" | "PENSION" | "OTHER";
+export type AccountType = "BROKERAGE" | "BANK" | "CRYPTO" | "PENSION" | "DEPOSIT" | "OTHER";
 export type BrokerFormat = "fineco" | "directa" | "degiro" | "ibkr";
 
 export interface Asset {
@@ -33,6 +33,7 @@ export interface Account {
   cash_balance: number | null;
   cash_balance_date: string | null;
   cash_balance_eur: number | null;
+  cash_locked: number;
 }
 
 export interface AccountBalance {

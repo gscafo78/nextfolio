@@ -35,6 +35,7 @@ class PortfolioSummaryOut(BaseModel):
     positions_count: int
     income_eur: float = 0.0            # dividendi + cedole + interessi − costi FEE
     cash_eur: float = 0.0              # liquidità dei conti (ultimo saldo, in EUR)
+    pension_eur: float = 0.0           # fondo pensione: solo nel patrimonio netto
     net_worth_eur: float = 0.0         # valore investimenti + liquidità
 
 

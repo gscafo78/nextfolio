@@ -98,7 +98,8 @@ from app.services.portfolio.allocation import calculate_allocation
 from app.services.portfolio.performance import get_portfolio_performance
 from app.services.portfolio.risk import compute_risk_metrics
 from app.services.portfolio.classification import build_asset_info
-from app.services.cash import latest_balances, total_cash_eur
+from app.services.cash import latest_balances, liquid_cash_eur, total_cash_eur
+from app.services.pension.store import pension_total_eur
 from app.services.portfolio.period_pnl import position_period_pnl
 from app.services.portfolio.positions import calculate_positions, realized_and_income
 from app.services.portfolio.xirr import xirr as compute_xirr
@@ -243,6 +244,7 @@ async def get_dashboard(
     positions = calculate_positions(transactions)
     cash = await latest_balances(db, current_user.id)
     cash_eur = total_cash_eur(cash)
+    pension_eur = await pension_total_eur(db, current_user.id)
 
     if not positions:
         empty_alloc = calculate_allocation({}, {}, {}, {}, cash=cash)
@@ -250,7 +252,8 @@ async def get_dashboard(
             total_value_eur=0.0, total_invested_eur=0.0, total_pnl_eur=0.0,
             total_pnl_pct=0.0, realized_pnl_eur=0.0, unrealized_pnl_eur=0.0,
             daily_change_eur=0.0, positions_count=0,
-            cash_eur=round(cash_eur, 2), net_worth_eur=round(cash_eur, 2),
+            cash_eur=round(cash_eur, 2), net_worth_eur=round(cash_eur + pension_eur, 2),
+            pension_eur=round(pension_eur, 2),
         )
         return DashboardOut(summary=empty_summary, positions=[], allocation=empty_alloc)
 
@@ -299,7 +302,8 @@ async def get_dashboard(
         positions_count=len(positions),
         income_eur=round(income, 2),
         cash_eur=round(cash_eur, 2),
-        net_worth_eur=round(total_value + cash_eur, 2),
+        net_worth_eur=round(total_value + cash_eur + pension_eur, 2),
+        pension_eur=round(pension_eur, 2),
     )
 
     # ── Prezzi a inizio periodo (per period_pnl) ──────────────────────────────
@@ -444,6 +448,7 @@ async def get_summary(
     total_pnl = unrealized_pnl + realized_pnl + income
     total_pnl_pct = (total_pnl / total_invested * 100) if total_invested > 0 else 0.0
     cash_eur = total_cash_eur(await latest_balances(db, current_user.id))
+    pension_eur = await pension_total_eur(db, current_user.id)
 
     return PortfolioSummaryOut(
         total_value_eur=round(total_value, 2),
@@ -456,7 +461,8 @@ async def get_summary(
         positions_count=len(positions),
         income_eur=round(income, 2),
         cash_eur=round(cash_eur, 2),
-        net_worth_eur=round(total_value + cash_eur, 2),
+        net_worth_eur=round(total_value + cash_eur + pension_eur, 2),
+        pension_eur=round(pension_eur, 2),
     )
 
 
@@ -1394,7 +1400,7 @@ async def get_xray(
         total_value=total_value + cash_eur,
         asset_info=asset_info,
         maturities=maturities,
-        cash_eur=cash_eur,
+        cash_eur=liquid_cash_eur(cash),
     )
 
 

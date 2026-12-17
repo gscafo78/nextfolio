@@ -16,7 +16,9 @@
     "xray": "X-Ray",
     "watchlist": "Watchlist",
     "ai": "IA",
-    "planning": "Planifier"
+    "planning": "Planifier",
+    "deposits": "Dépôts",
+    "pension": "Retraite"
   },
   "about": {
     "title": "À propos de Nextfolio",
@@ -161,7 +163,8 @@
       "MAX": "Max"
     },
     "cash": "Liquidités",
-    "netWorth": "Patrimoine"
+    "netWorth": "Patrimoine",
+    "pension": "Retraite"
   },
   "transactions": {
     "title": "Transactions",
@@ -623,7 +626,8 @@
       "BANK": "Banque",
       "CRYPTO": "Crypto",
       "PENSION": "Retraite",
-      "OTHER": "Autre"
+      "OTHER": "Autre",
+      "DEPOSIT": "Compte à terme"
     },
     "cash": {
       "label": "Liquidités",
@@ -635,7 +639,10 @@
       "amount": "Solde ({{currency}})",
       "date": "Date",
       "hint": "Le solde le plus récent est le solde actuel ; un nouveau solde à la même date remplace le précédent. Les liquidités comptent dans le patrimoine, l'allocation et la réserve de liquidités X-Ray, pas dans le rendement.",
-      "saveError": "Impossible d'enregistrer le solde."
+      "saveError": "Impossible d'enregistrer le solde.",
+      "locked": "bloqués",
+      "manageDeposit": "Gérer le dépôt",
+      "managePension": "Gérer le fonds de pension"
     }
   },
   "tools": {
@@ -1172,5 +1179,104 @@
     "lastChecked": "Dernier contrôle : {{date}}",
     "lastEmail": "dernier e-mail : {{date}}",
     "alreadyNotified": "avis déjà envoyé"
+  },
+  "deposits": {
+    "title": "Comptes de dépôt",
+    "empty": "Vous n'avez pas encore de compte de dépôt.",
+    "createAccount": "Créez un « compte à terme » dans les Paramètres",
+    "configureFirst": "Définissez le taux et la périodicité pour commencer.",
+    "total": "Total",
+    "free": "Disponible",
+    "locked": "Bloqué",
+    "accrued": "Couru (net)",
+    "gross": "Brut",
+    "tax": "Retenue",
+    "duty": "Droit de timbre",
+    "net": "Net",
+    "period": "Période",
+    "paid": "Versé",
+    "grossRate": "Taux annuel brut (%)",
+    "taxRate": "Retenue (%)",
+    "frequency": "Versement des intérêts",
+    "accrualStart": "Calculer les intérêts à partir du",
+    "stampDuty": "Le droit de timbre de 0,20 % est à ma charge",
+    "settingsHint": "Un nouveau taux s'applique à partir d'aujourd'hui. Les périodes déjà versées ne sont pas recalculées. Si le solde inclut déjà les intérêts, gardez la date du jour.",
+    "amount": "Montant",
+    "pay": "Déposer",
+    "withdraw": "Retirer",
+    "startDate": "Début",
+    "endDate": "Échéance",
+    "redeemable": "Déblocable avant l'échéance",
+    "earlyRate": "Taux en cas de déblocage (%)",
+    "lockFunds": "Bloquer",
+    "redeem": "Débloquer ({{rate}})",
+    "redeemConfirm": "Débloquer aujourd'hui ? Les intérêts sont recalculés au taux réduit.",
+    "deleteConfirm": "Supprimer ce blocage ? Le capital redevient disponible.",
+    "history": "Intérêts versés ({{count}})",
+    "error": "Opération échouée.",
+    "payout": {
+      "MONTHLY": "Mensuel",
+      "ANNUAL": "Annuel",
+      "AT_MATURITY": "À l'échéance"
+    },
+    "status": {
+      "MATURED": "Échu",
+      "REDEEMED": "Débloqué"
+    },
+    "actions": {
+      "movement": "Déposer / Retirer",
+      "lock": "Nouveau blocage",
+      "settings": "Configurer"
+    }
+  },
+  "pension": {
+    "title": "Fonds de pension Cometa",
+    "value": "Valeur",
+    "paid": "Versé",
+    "gain": "Gain",
+    "xirr": "Rendement annuel (XIRR)",
+    "separate": "Le fonds de pension compte uniquement dans le patrimoine net, pas dans la performance ni l'allocation du portefeuille.",
+    "compartment": "Compartiment",
+    "source": "Source",
+    "quotas": "Parts",
+    "amount": "Montant (€)",
+    "quote": "Valeur de la part",
+    "asOf": "au {{date}}",
+    "add": "Ajouter",
+    "newEntry": "Nouveau mouvement",
+    "formHint": "Reprenez parts et montant de l'espace adhérent Cometa. Un arbitrage demande deux mouvements : sortie et entrée.",
+    "createAccount": "Créez un compte « Retraite » dans les Paramètres",
+    "byYear": "Versements par année",
+    "deleteConfirm": "Supprimer ce mouvement ?",
+    "refresh": "Actualiser les valeurs",
+    "manualQuote": "Saisie manuelle",
+    "month": "Mois",
+    "quoteSource": "Valeurs mensuelles de cometafondo.it, vérifiées chaque jour.",
+    "refreshFailed": "Lecture impossible : {{list}}. Les valeurs précédentes sont conservées.",
+    "error": "Opération échouée.",
+    "kinds": {
+      "CONTRIBUTION": "Versement",
+      "WITHDRAWAL": "Retrait / avance",
+      "SWITCH_IN": "Arbitrage entrant",
+      "SWITCH_OUT": "Arbitrage sortant",
+      "FEE": "Frais"
+    },
+    "sources": {
+      "EMPLOYEE": "Adhérent",
+      "EMPLOYER": "Employeur",
+      "TFR": "TFR",
+      "VOLUNTARY": "Volontaire",
+      "OTHER": "Autre"
+    },
+    "import": {
+      "title": "Importer le détail des opérations",
+      "choose": "Choisir un fichier PDF ou XLS",
+      "hint": "Téléchargé depuis l'espace adhérent Cometa. Le fichier n'est pas conservé.",
+      "summary": "À ajouter : {{added}} · déjà présents : {{existing}} · non importables : {{skipped}}",
+      "present": "déjà présent",
+      "missing": "nouveau",
+      "confirm": "Importer {{count}} mouvements",
+      "done": "{{count}} mouvements importés."
+    }
   }
 }

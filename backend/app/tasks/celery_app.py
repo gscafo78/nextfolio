@@ -18,7 +18,7 @@ celery_app = Celery(
     "nextfolio",
     broker=settings.REDIS_URL,
     backend=settings.REDIS_URL,
-    include=["app.tasks.prices", "app.tasks.alerts", "app.tasks.registration", "app.tasks.coupons", "app.tasks.bond_monitor"],
+    include=["app.tasks.prices", "app.tasks.alerts", "app.tasks.registration", "app.tasks.coupons", "app.tasks.bond_monitor", "app.tasks.deposits", "app.tasks.pension"],
 )
 
 celery_app.conf.update(
@@ -76,6 +76,16 @@ celery_app.conf.beat_schedule = {
     "check-due-coupons": {
         "task": "app.tasks.coupons.check_due_coupons",
         "schedule": crontab(hour=8, minute=0),
+    },
+    # Conti deposito: interessi dei periodi chiusi e vincoli scaduti, ogni giorno alle 06:00
+    "process-deposits": {
+        "task": "app.tasks.deposits.process_deposits",
+        "schedule": crontab(hour=6, minute=0),
+    },
+    # Valori quota Fondo Cometa (pubblicati mensilmente): controllo ogni giorno alle 07:30
+    "update-pension-quotes": {
+        "task": "app.tasks.pension.update_pension_quotes",
+        "schedule": crontab(hour=7, minute=30),
     },
     # Convenienza a vendere le obbligazioni monitorate: ogni giorno lavorativo alle 10:00
     "check-bond-monitors": {

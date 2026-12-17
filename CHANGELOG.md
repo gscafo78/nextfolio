@@ -5,6 +5,30 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.26.0] — 2026-12-17
+### Added
+- **Import del dettaglio operazioni Cometa** (pagina «Previdenza»): PDF o .xls scaricato dall'area riservata, con anteprima. Inserisce solo i movimenti mancanti (stesso comparto, tipo, quote e data = già presente), senza modificare quelli esistenti; il file non viene salvato
+- Ripartizione dei contributi (aderente, azienda, TFR, altro) e spese; nuovo movimento «Spese» per le quote prelevate. Migration `0032_pension_breakdown`
+
+---
+
+## [1.25.0] — 2026-12-17
+### Added
+- **Fondo pensione Cometa** (pagina «Previdenza», su un conto di tipo Previdenza): versamenti con quote e importo dell'estratto conto e fonte (aderente, azienda, TFR, volontario), prelievi e switch fra comparti; valore, versato, guadagno, XIRR, grafico valore/versato e totali per anno
+- Valori quota dei comparti Reddito, Crescita, Monetario Plus, Sicurezza e TFR Silente letti da cometafondo.it (task giornaliero, pulsante «Aggiorna», inserimento manuale riservato all'amministratore)
+- Il fondo pensione entra solo nel **patrimonio netto**: non in rendimento, allocazione, X-Ray o fiscale. Migration `0031_pension_fund`
+
+---
+
+## [1.24.0] — 2026-12-17
+### Added
+- **Conto deposito** (nuovo tipo di conto, pagina «Depositi»): tasso lordo con storico, interessi maturati giorno per giorno (ACT/365) e accreditati da soli, mensili o annuali, al netto della ritenuta (26%) e del bollo (0,20%, disattivabile); versamenti e prelievi
+- **Somme vincolate** con scadenza e tasso proprio, interessi mensili, annuali o a scadenza, eventuale svincolo anticipato a tasso ridotto con conguaglio
+- La liquidità dei conti comprende le somme vincolate; la riserva di liquidità X-Ray esclude quelle non svincolabili
+- Task giornaliero `process-deposits`; migration `0030_deposit_accounts`
+
+---
+
 ## [1.23.2] — 2026-12-04
 ### Fixed
 - **Performance (Max e altri periodi) non coincideva con il valore del portafoglio**: durante la giornata l'ultimo punto della serie era datato oggi ma valutato alle chiusure di ieri (le chiusure si salvano alle 18:30), e la Dashboard non lo sostituiva col valore live. Ora `GET /portfolio/performance` valuta il punto di oggi ai prezzi correnti (giorni feriali) e la Dashboard lo allinea al valore live: il P&L in euro coincide con il P&L totale (non realizzato + realizzato + proventi). Corretto anche il «valore finale» del prompt AI

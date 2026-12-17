@@ -13,6 +13,8 @@ import {
   Eye,
   Sparkles,
   Compass,
+  PiggyBank,
+  Building2,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
@@ -27,6 +29,8 @@ export function Sidebar() {
     { to: "/transazioni", label: t("nav.transactions"), icon: ArrowLeftRight },
     { to: "/performance", label: t("nav.performance"), icon: TrendingUp },
     { to: "/allocazione", label: t("nav.allocation"), icon: PieChart },
+    { to: "/depositi", label: t("nav.deposits"), icon: PiggyBank },
+    { to: "/previdenza", label: t("nav.pension"), icon: Building2 },
     { to: "/fiscale", label: t("nav.tax"), icon: Calculator },
     { to: "/dividendi", label: t("nav.dividends"), icon: Coins },
     { to: "/xray",      label: t("nav.xray"),      icon: ScanSearch },

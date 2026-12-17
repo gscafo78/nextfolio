@@ -32,6 +32,7 @@ export interface PortfolioSummaryOut {
   positions_count: number;
   income_eur: number;
   cash_eur: number;
+  pension_eur: number;
   net_worth_eur: number;
 }
 

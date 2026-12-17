@@ -16,7 +16,9 @@
     "xray": "X-Ray",
     "watchlist": "Watchlist",
     "ai": "AI",
-    "planning": "Plan"
+    "planning": "Plan",
+    "deposits": "Deposits",
+    "pension": "Pension"
   },
   "about": {
     "title": "About Nextfolio",
@@ -161,7 +163,8 @@
       "MAX": "Max"
     },
     "cash": "Cash",
-    "netWorth": "Net worth"
+    "netWorth": "Net worth",
+    "pension": "Pension"
   },
   "transactions": {
     "title": "Transactions",
@@ -623,7 +626,8 @@
       "BANK": "Bank",
       "CRYPTO": "Crypto",
       "PENSION": "Pension",
-      "OTHER": "Other"
+      "OTHER": "Other",
+      "DEPOSIT": "Deposit account"
     },
     "cash": {
       "label": "Cash",
@@ -635,7 +639,10 @@
       "amount": "Balance ({{currency}})",
       "date": "Date",
       "hint": "The balance with the latest date is the current one; a new balance on the same date replaces the previous one. Cash counts in net worth, allocation and the X-Ray liquidity reserve, not in returns.",
-      "saveError": "Could not save the balance."
+      "saveError": "Could not save the balance.",
+      "locked": "locked",
+      "manageDeposit": "Manage deposit",
+      "managePension": "Manage pension fund"
     }
   },
   "tools": {
@@ -1172,5 +1179,104 @@
     "lastChecked": "Last check: {{date}}",
     "lastEmail": "last email: {{date}}",
     "alreadyNotified": "notice already sent"
+  },
+  "deposits": {
+    "title": "Deposit accounts",
+    "empty": "You don't have a deposit account yet.",
+    "createAccount": "Create a “Deposit account” in Settings",
+    "configureFirst": "Set the rate and payout frequency to start.",
+    "total": "Total",
+    "free": "Available",
+    "locked": "Locked",
+    "accrued": "Accrued (net)",
+    "gross": "Gross",
+    "tax": "Withholding",
+    "duty": "Stamp duty",
+    "net": "Net",
+    "period": "Period",
+    "paid": "Paid",
+    "grossRate": "Gross annual rate (%)",
+    "taxRate": "Withholding (%)",
+    "frequency": "Interest payout",
+    "accrualStart": "Compute interest from",
+    "stampDuty": "I pay the 0.20% stamp duty",
+    "settingsHint": "A new rate applies from today. Periods already paid are not recalculated. If your balance already includes interest, keep today's date.",
+    "amount": "Amount",
+    "pay": "Deposit",
+    "withdraw": "Withdraw",
+    "startDate": "Start",
+    "endDate": "Maturity",
+    "redeemable": "Can be redeemed early",
+    "earlyRate": "Early redemption rate (%)",
+    "lockFunds": "Lock funds",
+    "redeem": "Redeem ({{rate}})",
+    "redeemConfirm": "Redeem today? Interest is recalculated at the reduced rate.",
+    "deleteConfirm": "Delete this lock? The capital returns to the available balance.",
+    "history": "Interest paid ({{count}})",
+    "error": "Operation failed.",
+    "payout": {
+      "MONTHLY": "Monthly",
+      "ANNUAL": "Yearly",
+      "AT_MATURITY": "At maturity"
+    },
+    "status": {
+      "MATURED": "Matured",
+      "REDEEMED": "Redeemed"
+    },
+    "actions": {
+      "movement": "Deposit / Withdraw",
+      "lock": "New lock",
+      "settings": "Configure"
+    }
+  },
+  "pension": {
+    "title": "Cometa pension fund",
+    "value": "Value",
+    "paid": "Contributed",
+    "gain": "Gain",
+    "xirr": "Annual return (XIRR)",
+    "separate": "The pension fund only counts towards net worth, not portfolio performance or allocation.",
+    "compartment": "Sub-fund",
+    "source": "Source",
+    "quotas": "Units",
+    "amount": "Amount (€)",
+    "quote": "Unit value",
+    "asOf": "as of {{date}}",
+    "add": "Add",
+    "newEntry": "New entry",
+    "formHint": "Copy units and amount from the Cometa members' area. A switch needs two entries: out of one sub-fund and into the other.",
+    "createAccount": "Create a “Pension” account in Settings",
+    "byYear": "Contributions by year",
+    "deleteConfirm": "Delete this entry?",
+    "refresh": "Update unit values",
+    "manualQuote": "Enter manually",
+    "month": "Month",
+    "quoteSource": "Monthly values from cometafondo.it, checked daily.",
+    "refreshFailed": "Could not read: {{list}}. Previous values are kept.",
+    "error": "Operation failed.",
+    "kinds": {
+      "CONTRIBUTION": "Contribution",
+      "WITHDRAWAL": "Withdrawal / advance",
+      "SWITCH_IN": "Switch in",
+      "SWITCH_OUT": "Switch out",
+      "FEE": "Fees"
+    },
+    "sources": {
+      "EMPLOYEE": "Member",
+      "EMPLOYER": "Employer",
+      "TFR": "Severance (TFR)",
+      "VOLUNTARY": "Voluntary",
+      "OTHER": "Other"
+    },
+    "import": {
+      "title": "Import operations statement",
+      "choose": "Choose a PDF or XLS file",
+      "hint": "Downloaded from the Cometa members' area. The file is not stored.",
+      "summary": "To add: {{added}} · already there: {{existing}} · not importable: {{skipped}}",
+      "present": "already there",
+      "missing": "new",
+      "confirm": "Import {{count}} entries",
+      "done": "{{count}} entries imported."
+    }
   }
 }

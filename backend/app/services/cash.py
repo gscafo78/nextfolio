@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.account import Account
 from app.models.account_balance import AccountBalance
+from app.services.deposit import active_locks
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,9 @@ class CashBalance:
     currency: str
     balance: float            # valuta del conto
     date: datetime.date
-    value_eur: float          # convertito al cambio corrente
+    value_eur: float          # convertito al cambio corrente (saldo libero + vincolato)
+    locked: float = 0.0       # somme vincolate (conto deposito), valuta del conto
+    locked_strict_eur: float = 0.0   # vincolate non svincolabili: fuori dalla riserva di liquidità
 
 
 async def _eur_rate(currency: str) -> float | None:
@@ -61,17 +64,25 @@ async def latest_balances(db: AsyncSession, user_id: int, account_id: int | None
     )
     if account_id is not None:
         stmt = stmt.where(Account.id == account_id)
+    locks = await active_locks(db, user_id)
     out: list[CashBalance] = []
     for bal, acc in (await db.execute(stmt)).all():
         rate = await _eur_rate(acc.currency)
         if rate is None:
             continue
-        out.append(CashBalance(acc.id, acc.name, acc.currency, bal.balance, bal.date, bal.balance * rate))
+        locked, strict = locks.get(acc.id, (0.0, 0.0))
+        out.append(CashBalance(acc.id, acc.name, acc.currency, bal.balance, bal.date,
+                               (bal.balance + locked) * rate, locked, strict * rate))
     return out
 
 
 def total_cash_eur(balances: list[CashBalance]) -> float:
     return sum(b.value_eur for b in balances)
+
+
+def liquid_cash_eur(balances: list[CashBalance]) -> float:
+    """Liquidità disponibile per la riserva X-Ray: esclude i vincoli non svincolabili."""
+    return sum(max(b.value_eur - b.locked_strict_eur, 0.0) for b in balances)
 
 
 async def set_balance(db: AsyncSession, account: Account, date: datetime.date, balance: float) -> AccountBalance:
