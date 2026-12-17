@@ -14,7 +14,7 @@ class PensionEntry(Base):
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"), nullable=False, index=True)
     compartment: Mapped[str] = mapped_column(String(20), nullable=False)
     date: Mapped[date] = mapped_column(Date, nullable=False)
-    kind: Mapped[str] = mapped_column(String(12), nullable=False)        # CONTRIBUTION | WITHDRAWAL | SWITCH_IN | SWITCH_OUT | FEE
+    kind: Mapped[str] = mapped_column(String(12), nullable=False)        # CONTRIBUTION | WITHDRAWAL | SWITCH_IN | SWITCH_OUT | FEE | MORA
     source: Mapped[str | None] = mapped_column(String(10))               # EMPLOYEE | EMPLOYER | TFR | VOLUNTARY
     quotas: Mapped[float] = mapped_column(Float, nullable=False)         # sempre positive: il segno viene da kind
     amount: Mapped[float] = mapped_column(Float, nullable=False)         # EUR, sempre positivo

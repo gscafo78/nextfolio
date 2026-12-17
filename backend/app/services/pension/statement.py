@@ -56,7 +56,8 @@ def _kind(operation: str, quotas: float) -> str | None:
     if "switch" in op or "comparto" in op:
         return "SWITCH_IN" if quotas > 0 else "SWITCH_OUT"
     if quotas > 0:
-        return "CONTRIBUTION"
+        # la mora (interessi per versamento in ritardo) per Cometa è rendimento, non contributo
+        return "MORA" if re.match(r"mora\b", op) else "CONTRIBUTION"
     if "spese" in op:
         return "FEE"
     if any(word in op for word in ("anticip", "riscatto", "liquidaz", "rendita", "rita")):

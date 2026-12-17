@@ -1259,7 +1259,8 @@
       "WITHDRAWAL": "Entnahme / Vorschuss",
       "SWITCH_IN": "Wechsel hinein",
       "SWITCH_OUT": "Wechsel hinaus",
-      "FEE": "Gebühren"
+      "FEE": "Gebühren",
+      "MORA": "Verzugszinsen"
     },
     "sources": {
       "EMPLOYEE": "Mitglied",

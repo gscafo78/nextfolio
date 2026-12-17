@@ -1259,7 +1259,8 @@
       "WITHDRAWAL": "Retrait / avance",
       "SWITCH_IN": "Arbitrage entrant",
       "SWITCH_OUT": "Arbitrage sortant",
-      "FEE": "Frais"
+      "FEE": "Frais",
+      "MORA": "Intérêts de retard"
     },
     "sources": {
       "EMPLOYEE": "Adhérent",

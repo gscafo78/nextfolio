@@ -62,6 +62,15 @@ def test_missing_quote_and_negative_quotas():
     assert first_negative(entries + [entry("WITHDRAWAL", D(2025, 1, 1), 1, 20)], "REDDITO") == D(2025, 1, 1)
 
 
+def test_late_interest_is_return_and_paid_follows_the_breakdown():
+    contribution = NS(kind="CONTRIBUTION", date=D(2026, 1, 1), quotas=10, amount=97.01, compartment="REDDITO",
+                      source=None, employee=10.0, employer=20.0, tfr=70.0, other=0.0, fees=3.0)
+    mora = entry("MORA", D(2026, 2, 1), 1, 10)
+    s = summarize([contribution, mora], {"REDDITO": [(D(2026, 3, 31), 10.0)]}, D(2026, 4, 1))
+    assert (s["paid"], s["value"], s["gain"]) == (100, 110, 10)
+    assert s["history"][-1]["invested"] == 100
+
+
 @asynccontextmanager
 async def _env(role=UserRole.SUPERADMIN):
     sfx = uuid.uuid4().hex[:8]
@@ -152,7 +161,7 @@ def test_pdf_and_xls_give_the_same_movements():
     assert skipped == 1 and [m.kind for m in xls] == ["CONTRIBUTION", "FEE"]
     assert (xls[0].quotas, xls[0].amount, xls[0].fees, xls[0].tfr, xls[0].competence) == (38, 1047, 3, 800, "2026 T2")
     assert [(m.date, m.kind, m.quotas) for m in xls] == [(m.date, m.kind, m.quotas) for m in pdf[:2]]
-    assert (pdf[2].compartment, pdf[2].kind, pdf[2].other) == ("MONETARIO_PLUS", "CONTRIBUTION", 10)
+    assert (pdf[2].compartment, pdf[2].kind, pdf[2].other, pdf[2].amount) == ("MONETARIO_PLUS", "MORA", 0, 10)
     with pytest.raises(StatementError):
         parse_statement(b"<html>altro</html>")
 

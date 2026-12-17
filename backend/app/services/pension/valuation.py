@@ -6,18 +6,24 @@ from datetime import date
 from app.services.deposit_math import value_on
 from app.services.portfolio.xirr import xirr
 
-_SIGN = {"CONTRIBUTION": 1, "SWITCH_IN": 1, "WITHDRAWAL": -1, "SWITCH_OUT": -1, "FEE": -1}
+_SIGN = {"CONTRIBUTION": 1, "SWITCH_IN": 1, "WITHDRAWAL": -1, "SWITCH_OUT": -1, "FEE": -1, "MORA": 1}
+# Movimenti di sole quote: non sono denaro versato o ricevuto dall'aderente
+_NO_MONEY = ("FEE", "MORA")
 _SOURCES = (("employee", "EMPLOYEE"), ("employer", "EMPLOYER"), ("tfr", "TFR"), ("other", "OTHER"))
 
 
 def gross(e) -> float:
-    """Versato lordo: un contributo comprende le spese trattenute prima di comprare le quote."""
-    return e.amount + (getattr(e, "fees", 0.0) if e.kind == "CONTRIBUTION" else 0.0)
+    """Versato lordo di un contributo: la ripartizione dell'estratto conto se c'è (coincide al centesimo
+    col riepilogo Cometa), altrimenti l'importo più le spese trattenute."""
+    if e.kind != "CONTRIBUTION":
+        return e.amount
+    parts = sum(getattr(e, field, 0.0) for field, _ in _SOURCES)
+    return parts or e.amount + getattr(e, "fees", 0.0)
 
 
 def money(e) -> float:
-    """Effetto sul versato netto; le spese prelevate dalle quote non spostano denaro dell'aderente."""
-    return 0.0 if e.kind == "FEE" else _SIGN[e.kind] * gross(e)
+    """Effetto sul versato netto (spese prelevate dalle quote e mora: nessuno)."""
+    return 0.0 if e.kind in _NO_MONEY else _SIGN[e.kind] * gross(e)
 
 
 def quotas_at(entries: list, compartment: str, d: date | None = None) -> float:

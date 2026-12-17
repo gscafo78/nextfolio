@@ -1,7 +1,7 @@
 import { api } from "./api";
 
 export type Compartment = "REDDITO" | "CRESCITA" | "MONETARIO_PLUS" | "SICUREZZA" | "TFR_SILENTE";
-export type PensionKind = "CONTRIBUTION" | "WITHDRAWAL" | "SWITCH_IN" | "SWITCH_OUT" | "FEE";
+export type PensionKind = "CONTRIBUTION" | "WITHDRAWAL" | "SWITCH_IN" | "SWITCH_OUT" | "FEE" | "MORA";
 export type PensionSource = "EMPLOYEE" | "EMPLOYER" | "TFR" | "VOLUNTARY" | "OTHER";
 
 export interface PensionEntry {

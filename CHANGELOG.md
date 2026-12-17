@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.26.1] — 2026-12-17
+### Fixed
+- **Previdenza: versato e rendimento non coincidevano col riepilogo Cometa.** La mora (interessi per versamento in ritardo) veniva contata come versamento: ora è un movimento a sé che aggiunge quote e conta nel rendimento. Il versato usa la ripartizione lorda dell'estratto conto, senza scarti di centesimi. Migration `0033` (converte le righe già importate)
+
+---
+
 ## [1.26.0] — 2026-12-17
 ### Added
 - **Import del dettaglio operazioni Cometa** (pagina «Previdenza»): PDF o .xls scaricato dall'area riservata, con anteprima. Inserisce solo i movimenti mancanti (stesso comparto, tipo, quote e data = già presente), senza modificare quelli esistenti; il file non viene salvato

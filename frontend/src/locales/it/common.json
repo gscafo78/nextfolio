@@ -1259,7 +1259,8 @@
       "WITHDRAWAL": "Prelievo / anticipazione",
       "SWITCH_IN": "Switch in entrata",
       "SWITCH_OUT": "Switch in uscita",
-      "FEE": "Spese"
+      "FEE": "Spese",
+      "MORA": "Mora"
     },
     "sources": {
       "EMPLOYEE": "Aderente",

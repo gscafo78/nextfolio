@@ -10,7 +10,7 @@ class PensionEntryIn(BaseModel):
     account_id: int
     compartment: Compartment
     date: datetime.date
-    kind: Literal["CONTRIBUTION", "WITHDRAWAL", "SWITCH_IN", "SWITCH_OUT", "FEE"] = "CONTRIBUTION"
+    kind: Literal["CONTRIBUTION", "WITHDRAWAL", "SWITCH_IN", "SWITCH_OUT", "FEE", "MORA"] = "CONTRIBUTION"
     source: Literal["EMPLOYEE", "EMPLOYER", "TFR", "VOLUNTARY"] | None = None
     quotas: float = Field(gt=0)
     amount: float = Field(gt=0, description="Importo in EUR")

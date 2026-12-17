@@ -18,7 +18,7 @@ import { apiError, parseAmount, todayIso } from "@/utils/forms";
 const SELECT = "px-3 py-2 border border-gray-300 dark:border-slate-600 dark:bg-slate-800 rounded-lg text-sm";
 const LABEL = "flex flex-col gap-1 text-sm font-medium text-gray-700 dark:text-slate-300";
 const CARD = "bg-white dark:bg-slate-900 rounded-xl border border-gray-200 dark:border-slate-700 p-4 md:p-5";
-const KINDS: PensionKind[] = ["CONTRIBUTION", "WITHDRAWAL", "SWITCH_IN", "SWITCH_OUT", "FEE"];
+const KINDS: PensionKind[] = ["CONTRIBUTION", "WITHDRAWAL", "SWITCH_IN", "SWITCH_OUT", "FEE", "MORA"];
 const SOURCES: PensionSource[] = ["EMPLOYEE", "EMPLOYER", "TFR", "VOLUNTARY"];
 const ALL_SOURCES: PensionSource[] = [...SOURCES, "OTHER"];
 

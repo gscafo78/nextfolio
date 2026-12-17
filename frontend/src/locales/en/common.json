@@ -1259,7 +1259,8 @@
       "WITHDRAWAL": "Withdrawal / advance",
       "SWITCH_IN": "Switch in",
       "SWITCH_OUT": "Switch out",
-      "FEE": "Fees"
+      "FEE": "Fees",
+      "MORA": "Late interest"
     },
     "sources": {
       "EMPLOYEE": "Member",
