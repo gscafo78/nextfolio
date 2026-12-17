@@ -1200,7 +1200,7 @@
     "frequency": "Zinsgutschrift",
     "accrualStart": "Zinsen berechnen ab",
     "stampDuty": "Ich trage die Stempelsteuer von 0,20 %",
-    "settingsHint": "Ein neuer Zinssatz gilt ab heute. Gutgeschriebene Zeiträume werden nicht neu berechnet. Enthält der Saldo schon Zinsen, lass das heutige Datum stehen.",
+    "settingsHint": "Der Zinssatz gilt ab dem Datum „Gültig ab“. Gutgeschriebene Zeiträume werden nicht neu berechnet.",
     "amount": "Betrag",
     "pay": "Einzahlen",
     "withdraw": "Abheben",
@@ -1227,7 +1227,11 @@
       "movement": "Ein-/Auszahlen",
       "lock": "Neue Festlegung",
       "settings": "Einrichten"
-    }
+    },
+    "validFrom": "Gültig ab",
+    "rateHistory": "Zinsverlauf",
+    "scheduled": "geplant",
+    "deleteRateConfirm": "Diesen Zinssatz löschen? Gutgeschriebene Zeiträume bleiben."
   },
   "pension": {
     "title": "Pensionsfonds Cometa",

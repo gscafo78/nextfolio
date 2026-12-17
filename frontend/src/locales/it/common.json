@@ -1200,7 +1200,7 @@
     "frequency": "Accredito interessi",
     "accrualStart": "Calcola interessi dal",
     "stampDuty": "Imposta di bollo 0,20% a mio carico",
-    "settingsHint": "Un tasso diverso vale da oggi. I periodi già accreditati non vengono ricalcolati. Se il saldo attuale include già gli interessi, lascia la data di oggi.",
+    "settingsHint": "Il tasso vale dalla data «Valido dal». I periodi già accreditati non vengono ricalcolati. Se il saldo include già gli interessi passati, non anticipare «Calcola interessi dal».",
     "amount": "Importo",
     "pay": "Versa",
     "withdraw": "Preleva",
@@ -1227,7 +1227,11 @@
       "movement": "Versa / Preleva",
       "lock": "Nuovo vincolo",
       "settings": "Configura"
-    }
+    },
+    "validFrom": "Valido dal",
+    "rateHistory": "Storico tassi",
+    "scheduled": "programmato",
+    "deleteRateConfirm": "Eliminare questo tasso? I periodi già accreditati non cambiano."
   },
   "pension": {
     "title": "Fondo pensione Cometa",

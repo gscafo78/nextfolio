@@ -100,6 +100,21 @@ async def set_rate(db: AsyncSession, account_id: int, valid_from: date, annual_r
     await db.flush()
 
 
+async def delete_rate(db: AsyncSession, account_id: int, valid_from: date) -> float:
+    """Elimina un tasso inserito per errore. I periodi già chiusi restano accreditati com'erano."""
+    await get_settings(db, account_id, lock=True)
+    await process_account(db, account_id)
+    rows = list((await db.execute(select(DepositRate).where(DepositRate.account_id == account_id))).scalars())
+    row = next((r for r in rows if r.valid_from == valid_from), None)
+    if row is None:
+        raise DepositError("Tasso non trovato")
+    if len(rows) == 1:
+        raise DepositError("È l'unico tasso del conto: modificalo invece di eliminarlo")
+    await db.delete(row)
+    await db.flush()
+    return row.annual_rate
+
+
 # ── Accredito interessi ──────────────────────────────────────────────────────
 
 

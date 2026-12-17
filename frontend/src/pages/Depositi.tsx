@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -50,11 +50,18 @@ function SettingsForm({ deposit, onDone }: { deposit: Deposit; onDone: () => voi
   const [tax, setTax] = useState(String(+((cfg?.tax_rate ?? 0.26) * 100).toFixed(2)));
   const [duty, setDuty] = useState(cfg?.stamp_duty ?? true);
   const [start, setStart] = useState(cfg?.accrual_start ?? todayIso());
+  const [rateFrom, setRateFrom] = useState(todayIso());
+  const { pct, day } = useFormat(deposit.currency);
   const { run, pending, error } = useDepositAction(onDone);
+  const history = useDepositAction();
+  useEffect(() => {
+    if (deposit.current_rate != null) setRate(String(+(deposit.current_rate * 100).toFixed(4)));
+  }, [deposit.current_rate]);
   const rateValue = parseAmount(rate) / 100;
   const valid = rateValue >= 0 && rateValue <= 1 && parseAmount(tax) >= 0 && parseAmount(tax) <= 100 && !!start;
 
   return (
+    <div className="space-y-3">
     <form
       className="grid grid-cols-2 md:grid-cols-4 gap-3 items-end"
       onSubmit={(e) => {
@@ -62,11 +69,14 @@ function SettingsForm({ deposit, onDone }: { deposit: Deposit; onDone: () => voi
         if (valid) {
           run(() => depositService.saveSettings(deposit.account_id, {
             frequency, tax_rate: parseAmount(tax) / 100, stamp_duty: duty, accrual_start: start, annual_rate: rateValue,
+            // alla prima configurazione il tasso decorre dall'inizio del calcolo
+            rate_from: cfg ? rateFrom || undefined : undefined,
           }));
         }
       }}
     >
       <Input label={t("deposits.grossRate")} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} />
+      {cfg && <Input label={t("deposits.validFrom")} type="date" value={rateFrom} onChange={(e) => setRateFrom(e.target.value)} />}
       <label className="flex flex-col gap-1 text-sm font-medium text-gray-700 dark:text-slate-300">
         {t("deposits.frequency")}
         <select className={SELECT} value={frequency} onChange={(e) => setFrequency(e.target.value as Frequency)}>
@@ -86,6 +96,35 @@ function SettingsForm({ deposit, onDone }: { deposit: Deposit; onDone: () => voi
       <p className="col-span-full text-xs text-gray-400">{t("deposits.settingsHint")}</p>
       {error && <p className="col-span-full text-xs text-red-600">{error}</p>}
     </form>
+      {deposit.rates.length > 0 && (
+        <div className="text-sm">
+          <p className="text-xs text-gray-400 mb-1">{t("deposits.rateHistory")}</p>
+          {deposit.rates.map((r) => (
+            <div key={r.valid_from} className="flex items-center gap-4 py-1">
+              <span className="w-28 text-gray-500">{day(r.valid_from)}</span>
+              <span className="w-16 text-right font-medium tabular-nums">{pct(r.annual_rate)}</span>
+              {r.valid_from > todayIso() && <span className="text-xs text-amber-600">{t("deposits.scheduled")}</span>}
+              {deposit.rates.length > 1 && (
+                <button
+                  type="button"
+                  className="text-gray-300 hover:text-red-500"
+                  title={t("common.delete")}
+                  disabled={history.pending}
+                  onClick={() => {
+                    if (confirm(t("deposits.deleteRateConfirm"))) {
+                      history.run(() => depositService.deleteRate(deposit.account_id, r.valid_from));
+                    }
+                  }}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          ))}
+          {history.error && <p className="text-xs text-red-600">{history.error}</p>}
+        </div>
+      )}
+    </div>
   );
 }
 

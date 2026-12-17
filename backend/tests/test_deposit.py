@@ -172,3 +172,25 @@ async def test_early_redemption_uses_reduced_rate():
         assert sum(i["gross"] for i in b["interests"]) == pytest.approx(100.0, abs=0.02)
         assert b["free_balance"] == pytest.approx(36_500 + 74.0, abs=0.05)
         assert b["locks"][0]["status"] == "REDEEMED" and b["locked_balance"] == 0
+
+
+async def test_rate_history_valid_from_and_delete():
+    async with session_ctx() as (c, acc):
+        url = f"/api/v1/deposits/{acc}/settings"
+        r = await c.put(url, json={"annual_rate": 0.03, "accrual_start": _ago(40), "stamp_duty": False})
+        assert r.json()["rates"] == [{"valid_from": _ago(40), "annual_rate": 0.03}]
+        r = await c.put(url, json={"annual_rate": 0.02, "rate_from": _ago(10), "stamp_duty": False})
+        assert [x["valid_from"] for x in r.json()["rates"]] == [_ago(10), _ago(40)]
+        assert r.json()["current_rate"] == 0.02
+        # salvare senza cambiare tasso non aggiunge righe
+        r = await c.put(url, json={"annual_rate": 0.02, "rate_from": TODAY.isoformat(), "stamp_duty": False})
+        assert len(r.json()["rates"]) == 2
+        # cambio annunciato in anticipo: il tasso di oggi non cambia
+        future = (TODAY + dt.timedelta(days=30)).isoformat()
+        r = await c.put(url, json={"annual_rate": 0.01, "rate_from": future, "stamp_duty": False})
+        assert len(r.json()["rates"]) == 3 and r.json()["current_rate"] == 0.02
+        for d in (future, _ago(10)):
+            r = await c.delete(f"/api/v1/deposits/{acc}/rates/{d}")
+            assert r.status_code == 200, r.text
+        assert r.json()["current_rate"] == 0.03
+        assert (await c.delete(f"/api/v1/deposits/{acc}/rates/{_ago(40)}")).status_code == 400

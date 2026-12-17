@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [1.27.0] — 2026-12-17
+### Added
+- **Conto deposito: data di decorrenza del tasso e storico.** Campo «Valido dal» (anche passato, per i periodi non ancora accreditati, o futuro per un cambio annunciato), elenco dei tassi con eliminazione di quelli inseriti per errore
+
+---
+
 ## [1.26.1] — 2026-12-17
 ### Fixed
 - **Previdenza: versato e rendimento non coincidevano col riepilogo Cometa.** La mora (interessi per versamento in ritardo) veniva contata come versamento: ora è un movimento a sé che aggiunge quote e conta nel rendimento. Il versato usa la ripartizione lorda dell'estratto conto, senza scarti di centesimi. Migration `0033` (converte le righe già importate)

@@ -1200,7 +1200,7 @@
     "frequency": "Interest payout",
     "accrualStart": "Compute interest from",
     "stampDuty": "I pay the 0.20% stamp duty",
-    "settingsHint": "A new rate applies from today. Periods already paid are not recalculated. If your balance already includes interest, keep today's date.",
+    "settingsHint": "The rate applies from the “Valid from” date. Periods already paid are not recalculated.",
     "amount": "Amount",
     "pay": "Deposit",
     "withdraw": "Withdraw",
@@ -1227,7 +1227,11 @@
       "movement": "Deposit / Withdraw",
       "lock": "New lock",
       "settings": "Configure"
-    }
+    },
+    "validFrom": "Valid from",
+    "rateHistory": "Rate history",
+    "scheduled": "scheduled",
+    "deleteRateConfirm": "Delete this rate? Periods already paid do not change."
   },
   "pension": {
     "title": "Cometa pension fund",

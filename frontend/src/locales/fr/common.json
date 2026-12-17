@@ -1200,7 +1200,7 @@
     "frequency": "Versement des intérêts",
     "accrualStart": "Calculer les intérêts à partir du",
     "stampDuty": "Le droit de timbre de 0,20 % est à ma charge",
-    "settingsHint": "Un nouveau taux s'applique à partir d'aujourd'hui. Les périodes déjà versées ne sont pas recalculées. Si le solde inclut déjà les intérêts, gardez la date du jour.",
+    "settingsHint": "Le taux s'applique à partir de la date « Valable à partir du ». Les périodes déjà versées ne sont pas recalculées.",
     "amount": "Montant",
     "pay": "Déposer",
     "withdraw": "Retirer",
@@ -1227,7 +1227,11 @@
       "movement": "Déposer / Retirer",
       "lock": "Nouveau blocage",
       "settings": "Configurer"
-    }
+    },
+    "validFrom": "Valable à partir du",
+    "rateHistory": "Historique des taux",
+    "scheduled": "programmé",
+    "deleteRateConfirm": "Supprimer ce taux ? Les périodes déjà versées ne changent pas."
   },
   "pension": {
     "title": "Fonds de pension Cometa",

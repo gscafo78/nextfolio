@@ -53,6 +53,7 @@ export interface DepositSettingsBody {
   stamp_duty: boolean;
   accrual_start?: string;
   annual_rate?: number;
+  rate_from?: string;
 }
 
 export interface LockBody {
@@ -69,6 +70,8 @@ export const depositService = {
   list: async () => (await api.get<Deposit[]>("/deposits")).data,
   saveSettings: async (id: number, body: DepositSettingsBody) =>
     (await api.put<Deposit>(`/deposits/${id}/settings`, body)).data,
+  deleteRate: async (id: number, validFrom: string) =>
+    (await api.delete<Deposit>(`/deposits/${id}/rates/${validFrom}`)).data,
   move: async (id: number, amount: number, date: string) =>
     (await api.post<Deposit>(`/deposits/${id}/movements`, { amount, date })).data,
   createLock: async (id: number, body: LockBody) => (await api.post<Deposit>(`/deposits/${id}/locks`, body)).data,
