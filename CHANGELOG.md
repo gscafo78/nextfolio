@@ -5,7 +5,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
-## [Non rilasciato]
+## [1.27.5] — 2026-12-19
 ### Fixed
 - **Allocazione geografica: BTP e altri titoli di Stato italiani contano come 100% Italia** anche senza dati inseriti a mano
 
