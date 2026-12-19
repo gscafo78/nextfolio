@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [Non rilasciato]
+### Fixed
+- **Transazioni: i conti deposito non compaiono più** nei riquadri dei conti, nel filtro e nella scelta del conto (si gestiscono in Depositi)
+
+---
+
 ## [1.27.3] — 2026-12-19
 ### Changed
 - **Ricerca online di un nuovo titolo: Borsa Italiana per prima.** Per ETF e azioni quotati in Italia la prima proposta usa i prezzi di Borsa Italiana, senza ticker Yahoo (alcuni listini, es. Stoccarda, non hanno storico e il grafico restava vuoto)

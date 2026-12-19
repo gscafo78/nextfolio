@@ -20,6 +20,9 @@ import { AssetAutocomplete } from "./AssetAutocomplete";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
+// I conti deposito si gestiscono nella pagina Depositi: non hanno transazioni
+const withoutDeposits = <T extends { type: string }>(list: T[]) => list.filter((a) => a.type !== "DEPOSIT");
+
 const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "JPY", "CAD", "AUD", "SEK", "NOK", "DKK"];
 
 const schema = z.object({
@@ -68,7 +71,7 @@ export function TransactionForm({ onSuccess }: TransactionFormProps) {
 
   const { data: accounts = [] } = useQuery({
     queryKey: ["accounts"],
-    queryFn: accountService.list,
+    queryFn: accountService.list, select: withoutDeposits,
   });
 
   const {

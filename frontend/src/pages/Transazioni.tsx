@@ -31,6 +31,9 @@ const TX_TYPES_LIST = ["BUY", "SELL", "DIVIDEND", "COUPON", "FEE", "INTEREST"] a
 
 // ── Edit Transaction Modal ───────────────────────────────────────────────────
 
+// I conti deposito si gestiscono nella pagina Depositi: non hanno transazioni
+const withoutDeposits = <T extends { type: string }>(list: T[]) => list.filter((a) => a.type !== "DEPOSIT");
+
 function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) {
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -52,6 +55,7 @@ function EditTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void }) 
   const { data: accounts = [] } = useQuery({
     queryKey: ["accounts"],
     queryFn: accountService.list,
+    select: withoutDeposits,
   });
 
   const { mutate, isPending, error } = useMutation({
@@ -171,7 +175,7 @@ function CloneTxModal({ tx, onClose }: { tx: Transaction; onClose: () => void })
     notes:      tx.notes ?? "",
   });
 
-  const { data: accounts = [] } = useQuery({ queryKey: ["accounts"], queryFn: accountService.list });
+  const { data: accounts = [] } = useQuery({ queryKey: ["accounts"], queryFn: accountService.list, select: withoutDeposits });
 
   const { mutate, isPending, error } = useMutation({
     mutationFn: () => transactionService.create({
@@ -414,6 +418,7 @@ export function Transazioni() {
   const { data: accounts = [] } = useQuery({
     queryKey: ["accounts"],
     queryFn: accountService.list,
+    select: withoutDeposits,
   });
 
   const { data: transactions = [], isLoading } = useQuery({
