@@ -5,7 +5,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
-## [Non rilasciato]
+## [1.27.2] — 2026-12-19
 ### Fixed
 - **La registrazione automatica delle cedole non funzionava.** Il task giornaliero creava la transazione con un campo inesistente (`currency`) e l'errore finiva solo nei log
 
