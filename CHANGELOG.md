@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [Non rilasciato]
+### Fixed
+- **La registrazione automatica delle cedole non funzionava.** Il task giornaliero creava la transazione con un campo inesistente (`currency`) e l'errore finiva solo nei log
+
+---
+
 ## [1.27.1] — 2026-12-17
 ### Fixed
 - **Smartphone: Depositi e Previdenza non erano raggiungibili.** Il pulsante «Altro» nella barra in basso apre tutte le pagine che non hanno una scheda fissa (Depositi, Previdenza, Fiscale, Dividendi, X-Ray, Watchlist, Pianifica, AI, Avvisi, Importa, Impostazioni e, per il superadmin, Amministrazione)

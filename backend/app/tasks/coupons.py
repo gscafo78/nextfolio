@@ -99,7 +99,7 @@ async def _process_due_coupons():
                                 Transaction.date <= due_date + timedelta(days=5),
                             )
                         )
-                        if existing.scalar_one_or_none():
+                        if existing.scalars().first():
                             continue  # già registrata
 
                         qty = positions[asset.id].quantity
@@ -133,7 +133,8 @@ async def _process_due_coupons():
                                 price=cpu,
                                 exchange_rate=1.0,
                                 fee=0.0,
-                                currency="EUR",
+                                price_currency="EUR",
+                                fee_currency="EUR",
                             )
                             db.add(tx)
                             await db.commit()
