@@ -98,6 +98,7 @@ from app.services.portfolio.allocation import calculate_allocation
 from app.services.portfolio.performance import get_portfolio_performance
 from app.services.portfolio.risk import compute_risk_metrics
 from app.services.portfolio.classification import build_asset_info
+from app.services.portfolio.geography import default_countries, effective_countries
 from app.services.cash import latest_balances, liquid_cash_eur, total_cash_eur
 from app.services.pension.store import pension_total_eur
 from app.services.portfolio.period_pnl import position_period_pnl
@@ -1040,7 +1041,7 @@ async def get_country_allocation(
         value_eur = pos.quantity * price * fx if price is not None else pos.total_invested_eur
         total_portfolio_eur += value_eur
 
-        raw_countries = asset.countries_override if asset.countries_override is not None else asset.countries
+        raw_countries = effective_countries(asset)
         if not raw_countries:
             continue
 
@@ -1240,7 +1241,7 @@ def _build_sector_items(asset) -> list | None:
 
 def _build_country_items(asset) -> list | None:
     from app.schemas.portfolio import CountryItem
-    raw = asset.countries_override if asset.countries_override is not None else asset.countries
+    raw = effective_countries(asset)
     if not raw:
         return None
     return [CountryItem(code=c.get("code", ""), name=c.get("name", ""), weight=float(c.get("weight", 0))) for c in raw]
@@ -1288,7 +1289,7 @@ async def get_etf_holdings(
 
         from app.schemas.portfolio import ETFHoldingItem
         from app.schemas.portfolio import CountryItem
-        co = asset.countries_override
+        co = asset.countries_override if asset.countries_override is not None else default_countries(asset)
         countries_out = [
             CountryItem(code=c.get("code",""), name=c.get("name",""), weight=float(c.get("weight",0)))
             for c in co
