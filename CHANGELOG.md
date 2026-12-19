@@ -5,7 +5,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
-## [Non rilasciato]
+## [1.27.4] — 2026-12-19
 ### Fixed
 - **Transazioni: i conti deposito non compaiono più** nei riquadri dei conti, nel filtro e nella scelta del conto (si gestiscono in Depositi)
 
