@@ -5,6 +5,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.0.0/) · Versioning:
 
 ---
 
+## [Non rilasciato]
+### Changed
+- **Ricerca online di un nuovo titolo: Borsa Italiana per prima.** Per ETF e azioni quotati in Italia la prima proposta usa i prezzi di Borsa Italiana, senza ticker Yahoo (alcuni listini, es. Stoccarda, non hanno storico e il grafico restava vuoto)
+
+---
+
 ## [1.27.2] — 2026-12-19
 ### Fixed
 - **La registrazione automatica delle cedole non funzionava.** Il task giornaliero creava la transazione con un campo inesistente (`currency`) e l'errore finiva solo nei log

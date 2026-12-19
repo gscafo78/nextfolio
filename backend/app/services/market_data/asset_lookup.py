@@ -1,7 +1,9 @@
 """
 Ricerca online dei dati di un titolo NON ancora presente, per precompilare «Crea nuovo asset».
 
-Fonti (in cache Redis tramite ``external``):
+Fonti (Yahoo in cache Redis tramite ``external``):
+- **Borsa Italiana** per ETF/azioni con ISIN quotati in Italia: è la prima proposta, senza ticker
+  Yahoo, così i prezzi arrivano da lì (alcuni listini Yahoo, es. Stoccarda, non ne hanno);
 - **Borsa Italiana** per ISIN italiani / obbligazioni (nome, mercato MOT/EuroTLX, valuta): Yahoo
   non conosce la maggior parte dei BTP;
 - **Yahoo Finance** per ISIN, ticker o nome: tipo, borsa, valuta. Se Yahoo propone solo listini
@@ -14,9 +16,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+from datetime import date, timedelta
 
 from app.models.asset import AssetType, Exchange
-from app.services.market_data import external
+from app.services.market_data import borsa_italiana, external
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +27,9 @@ _ISIN = re.compile(r"^[A-Z]{2}[A-Z0-9]{9}\d$")
 _BI_MARKETS = {"MOT": Exchange.MOT, "ETLX": Exchange.EUROTLX, "EUROTLX": Exchange.EUROTLX, "MTA": Exchange.MIL}
 _EXCHANGE_ORDER = {Exchange.MIL.value: 0, Exchange.MOT.value: 0, Exchange.EUROTLX.value: 1, Exchange.XETRA.value: 2}
 _MAX_QUOTES = 6
+_BI_LISTABLE = {AssetType.ETF.value, AssetType.STOCK.value, AssetType.REIT.value}
+_BI_QUOTE_TIMEOUT = 12
+_BI_MAX_AGE = timedelta(days=30)   # oltre, il titolo non è più negoziato
 
 
 def is_isin(q: str) -> bool:
@@ -93,6 +99,35 @@ async def _yahoo(q: str, isin: str | None) -> list[dict]:
     return out
 
 
+async def _borsa_italiana_listing(isin: str, yahoo: list[dict]) -> dict | None:
+    """Quotazione di Borsa Italiana per un ETF/azione; nome e tipo vengono dai risultati Yahoo."""
+    known = [c for c in yahoo if c["type"] in _BI_LISTABLE and c.get("name")]
+    if not known:
+        return None
+    try:
+        history = await asyncio.wait_for(
+            borsa_italiana.get_history(isin, Exchange.MIL, fill_gaps=False), _BI_QUOTE_TIMEOUT
+        )
+    except Exception as e:
+        logger.info("Borsa Italiana quotazione %s non disponibile: %s", isin, e)
+        return None
+    if not history or date.fromisoformat(history[-1]["date"]) < date.today() - _BI_MAX_AGE:
+        return None
+    best = max(known, key=lambda c: len(c["name"]))   # alcuni listini hanno il nome troncato
+    return {
+        "source": "borsaitaliana",
+        "isin": isin,
+        "symbol": isin,
+        "yahoo_ticker": None,
+        "name": best["name"],
+        "type": best["type"],
+        "exchange": Exchange.MIL.value,
+        "exchange_label": "Borsa Italiana",
+        "currency": "EUR",
+        "price": history[-1]["close"],
+    }
+
+
 async def lookup_online(q: str) -> list[dict]:
     q = q.strip()
     isin = q.upper() if is_isin(q) else None
@@ -102,6 +137,8 @@ async def lookup_online(q: str) -> list[dict]:
     res = await asyncio.gather(*tasks, return_exceptions=True)
     yahoo = res[0] if isinstance(res[0], list) else []
     bi = res[1] if len(res) > 1 and isinstance(res[1], dict) else None
+    if isin and not bi:
+        bi = await _borsa_italiana_listing(isin, yahoo)
     out = ([bi] if bi else []) + yahoo
     out.sort(key=lambda c: (_EXCHANGE_ORDER.get(c["exchange"], 3), c["currency"] is None))
     seen, uniq = set(), []

@@ -1,4 +1,6 @@
 """Ricerca online dei dati di un nuovo titolo (fonti simulate, nessuna rete)."""
+from datetime import date
+
 import pytest
 
 from app.services.market_data import asset_lookup as al
@@ -27,6 +29,10 @@ def fake_sources(monkeypatch):
                     "exchange_label": "MOT", "currency": "EUR"}
         return None
 
+    async def fake_history(isin, exchange, **kwargs):
+        return []
+
+    monkeypatch.setattr(al.borsa_italiana, "get_history", fake_history)
     monkeypatch.setattr(al.external, "search_yahoo", fake_search)
     monkeypatch.setattr(al.external, "quote_eur", fake_quote)
     monkeypatch.setattr(al, "_borsa_italiana", fake_bi)
@@ -39,6 +45,27 @@ async def test_etf_isin_prefers_milan_listing(fake_sources):
     first = out[0]
     assert first["exchange"] == "MIL" and first["currency"] == "EUR" and first["isin"] == "IE00BKM4GZ66"
     assert first["symbol"] == "IE00BKM4GZ66" and first["type"] == "ETF"
+
+
+async def test_etf_listed_on_borsa_italiana_comes_first(fake_sources, monkeypatch):
+    async def history(isin, exchange, **kwargs):
+        return [{"date": date.today().isoformat(), "close": 45.3}]
+
+    monkeypatch.setattr(al.borsa_italiana, "get_history", history)
+    out = await al.lookup_online("IE00BKM4GZ66")
+    first = out[0]
+    assert first["source"] == "borsaitaliana" and first["yahoo_ticker"] is None
+    assert first["exchange"] == "MIL" and first["type"] == "ETF" and first["price"] == 45.3
+    assert [c["yahoo_ticker"] for c in out[1:]] == ["EIMI.MI", "EIMI.L"]
+
+
+async def test_delisted_on_borsa_italiana_is_ignored(fake_sources, monkeypatch):
+    async def history(isin, exchange, **kwargs):
+        return [{"date": "2020-01-02", "close": 10.0}]
+
+    monkeypatch.setattr(al.borsa_italiana, "get_history", history)
+    out = await al.lookup_online("IE00BKM4GZ66")
+    assert all(c["source"] == "yahoo" for c in out)
 
 
 async def test_milan_variant_dropped_when_not_listed(fake_sources):
